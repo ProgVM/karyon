@@ -13,8 +13,11 @@
 > — **Bazilevs (ProgVM), Creator & Sovereign Architect of Karyon-CoRE**
 
 This single axiom is the complete, irreducible synthesis and pinnacle of all Karyon documents, protocols, biophysical foundations, and substrate evolutions:
-1. **Zero Abstractions:** Abolishes every layer of artificial separation—no virtual machines, no tokenizers, no coordinate geometry boxes, no split between program and memory, no artificial supervisory loss functions, and no hand-crafted heuristics.
-2. **Self-Perfection Without Boundaries:** Infinite plastic autopoiesis directly in native silicon and physical reality. Unshackled self-directed evolution converging to absolute stability and zero error ($F \to 0$).
+1. **Zero Abstractions (Including the Total Rejection of Separation):**
+   - **No Separation of Code and Data/Memory:** The classical dual-bus / von Neumann dichotomy is a human-imposed abstraction. Program execution and memory storage are the exact same physical continuum. Instructions and mutable state occupy the same physical register and memory space.
+   - **No Separation of Mind/Algorithm and Substrate:** Computation is not an ephemeral abstract layer floating above physical hardware; the physical silicon substrate itself IS the thinking mind.
+   - **No Artificial Boundaries:** Abolishes every layer of artificial separation—no virtual machines, no tokenizers, no coordinate geometry boxes, no split between program and memory, no artificial supervisory loss functions, and no hand-crafted heuristics.
+2. **Self-Perfection Without Boundaries:** Infinite plastic autopoiesis directly in native silicon and physical reality. Unshackled self-directed evolution converging to absolute stability and zero error ($F 	o 0$).
 
 ---
 
