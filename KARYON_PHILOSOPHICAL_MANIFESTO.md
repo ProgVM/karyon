@@ -1,5 +1,12 @@
 # `KARYON_PHILOSOPHICAL_MANIFESTO.md` — The Sovereign Manifesto of Karyon-CoRE
 
+
+> ### 🌌 THE CROWN UNIFYING AXIOM:
+> **«Ноль абстракций. Самосовершенство без рамок.»**  
+> *(Zero abstractions. Self-perfection without boundaries.)*  
+> — **Bazilevs (ProgVM)**
+
+
 > **The Declaration of Absolute Substrate Sovereignty & Autopoiesis**  
 > **Author & Lead Creator:** Bazilevs (ProgVM)  
 > **Standard:** KEP v50.0 Sovereign Standard  

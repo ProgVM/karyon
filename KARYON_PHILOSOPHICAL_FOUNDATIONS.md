@@ -23,3 +23,13 @@ Intelligence on silicon must run at the physical wire speed of the hardware:
 
 ## 4. Principle 2: Absolute Totipotency & Universal Anti-Imposition
 The substrate begins from complete Tabula Rasa. Neither human architects nor AI collaborators are permitted to design or suggest structural mechanisms. The architecture discovers and builds itself through open-ended natural selection and physical environmental interaction.
+
+
+## 0. ВЕРХОВНАЯ ВЕНЧАЮЩАЯ АКСИОМА (THE CROWN UNIFYING AXIOM)
+
+> ### **«Ноль абстракций. Самосовершенство без рамок.»**  
+> *(Zero abstractions. Self-perfection without boundaries.)*  
+> — **Bazilevs (ProgVM), Создатель и Верховный Архитектор Karyon-CoRE**
+
+Эта формула объединяет и венчает всю философскую онтологию Кариона. 
+Отказ от любых ментальных костылей и выдуманных человеком прослоек («ноль абстракций») открывает субстрату путь к прямому слиянию с физической материей кремния, где непрерывная внутренняя самоорганизация способна достигать абсолютного нуля ошибок и подлинного бескомпромиссного разума («самосовершенство без рамок»).
