@@ -13,11 +13,13 @@
 > — **Bazilevs (ProgVM), Creator & Sovereign Architect of Karyon-CoRE**
 
 This single axiom is the complete, irreducible synthesis and pinnacle of all Karyon documents, protocols, biophysical foundations, and substrate evolutions:
-1. **Zero Abstractions (Including the Total Rejection of Separation):**
+1. **Zero Abstractions (Total Rejection of All Human-Imposed Concepts, Mechanisms & Separations):**
+   - **Абстракция — это любое искусственное разделение и любое навязанное извне понятие.** Любая попытка разработчика «помочь» системе внешними костылями, концептуальными рамками или эвристиками есть прямое нарушение верховной аксиомы.
+   - **No Imposed Cognitive/Physical Concepts:** Строжайше запрещены искусственные абстракции вроде «волновых пакетов», «пирамидальных лагов», «фиксированных контекстных окон (e.g. 256 бит, 1024 байта)», «аттракторных бассейнов как предопределённых структур», «частотных полос» и любых иных моделей, порождённых человеческим воображением. Если системе нужна история или частотное разделение — она обязана **синтезировать эти законы и структуры сама** в едином физическом пространстве.
    - **No Separation of Code and Data/Memory:** The classical dual-bus / von Neumann dichotomy is a human-imposed abstraction. Program execution and memory storage are the exact same physical continuum. Instructions and mutable state occupy the same physical register and memory space.
    - **No Separation of Mind/Algorithm and Substrate:** Computation is not an ephemeral abstract layer floating above physical hardware; the physical silicon substrate itself IS the thinking mind.
    - **No Artificial Boundaries:** Abolishes every layer of artificial separation—no virtual machines, no tokenizers, no coordinate geometry boxes, no split between program and memory, no artificial supervisory loss functions, and no hand-crafted heuristics.
-2. **Self-Perfection Without Boundaries:** Infinite plastic autopoiesis directly in native silicon and physical reality. Unshackled self-directed evolution converging to absolute stability and zero error ($F 	o 0$).
+2. **Self-Perfection Without Boundaries:** Infinite plastic autopoiesis directly in native silicon and physical reality. Unshackled self-directed evolution converging to absolute stability and zero error ($F \to 0$).
 
 ---
 
