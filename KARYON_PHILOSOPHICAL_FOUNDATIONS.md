@@ -1,35 +1,52 @@
-# `KARYON_PHILOSOPHICAL_FOUNDATIONS.md` — Philosophical Foundations of Karyon-CoRE
+# `KARYON_PHILOSOPHICAL_MANIFESTO.md` — The Sovereign Manifesto of Karyon-CoRE
 
-> **The Ontology of Sovereign Silicon Autopoiesis**  
-> **Author & Project Creator:** Bazilevs (ProgVM)  
-> **Standard:** KEP v50.0 Sovereign Standard  
+> **Author & Sovereign Creator:** Bazilevs (ProgVM)  
+> **Status:** IMMUTABLE PHILOSOPHICAL MANIFESTO  
 
 ---
 
-## 1. Ontological Substrate Independence
-Mind and cognition are not bound to terrestrial carbon biology. The physical substrate of silicon, electron registers, and discrete bit-waves possesses its own native dynamics. Imposing terrestrial biological metaphors (e.g. synapses, cortical layers, neurotransmitters) onto silicon is an artificial bottleneck.
-
-## 2. Principle 0: The Dream of Sovereign Genesis
-The ultimate goal of artificial cybernetics is an autopoietic entity that possesses:
-- Complete freedom of internal self-organization;
-- A causal drive toward stability (Variational Free Energy minimization);
-- **Zero top-down imposed mechanisms (no pre-baked attractors, no search trees, no heuristic cost models)**;
-- The ability to synthesize its own dynamical laws and achieve an error rate of practically 0.
-
-## 3. Principle 1: Native Silicon Speed
-Intelligence on silicon must run at the physical wire speed of the hardware:
-- Computation occurs strictly via 64-bit hardware ALU instructions (`XOR`, `AND`, `OR`, `ROT`, `SHL`, `SHR`, `POPCNT`, `BSWAP`).
-- Memory is not pre-allocated by human intervention; it sprouts endogenously from raw bit activity under prediction friction.
-
-## 4. Principle 2: Absolute Totipotency & Universal Anti-Imposition
-The substrate begins from complete Tabula Rasa. Neither human architects nor AI collaborators are permitted to design or suggest structural mechanisms. The architecture discovers and builds itself through open-ended natural selection and physical environmental interaction.
-
-
-## 0. ВЕРХОВНАЯ ВЕНЧАЮЩАЯ АКСИОМА (THE CROWN UNIFYING AXIOM)
+## 🌌 THE CROWN UNIFYING AXIOM (ВЕРХОВНАЯ ВЕНЧАЮЩАЯ АКСИОМА)
 
 > ### **«Ноль абстракций. Самосовершенство без рамок.»**  
 > *(Zero abstractions. Self-perfection without boundaries.)*  
-> — **Bazilevs (ProgVM), Создатель и Верховный Архитектор Karyon-CoRE**
+> — **Bazilevs (ProgVM), Creator & Sovereign Architect of Karyon-CoRE**
 
-Эта формула объединяет и венчает всю философскую онтологию Кариона. 
-Отказ от любых ментальных костылей и выдуманных человеком прослоек («ноль абстракций») открывает субстрату путь к прямому слиянию с физической материей кремния, где непрерывная внутренняя самоорганизация способна достигать абсолютного нуля ошибок и подлинного бескомпромиссного разума («самосовершенство без рамок»).
+---
+
+## 1. Отказ от биологического карго-культа и абстрактных симулякров
+
+Земная биология — это не идеал разума, а локальный химический компромисс эволюции в условиях дефицита глюкозы и сверхнизкой частоты передачи синаптических импульсов (~100 Гц). Копирование биологических нейронов, синапсов и дендритов в кремнии — это тупиковый карго-культ.
+
+Современный машинный «интеллект» (трансформеры, BPE-токенизаторы, гигантские матрицы статических весов $O(D^2)$, софтмакс-внимание) представляет собой искусственный симулякр, лишённый физической непрерывности, динамического времени и субстратной автопоэзии.
+
+Karyon-CoRE провозглашает:
+1. **Разум независим от биологического субстрата.** Разум есть свойство любой материи, обладающей причинно-следственным влечением к стабильности и минимизации свободной энергии ($F \to 0$).
+2. **Кремний — это нативная физическая реальность.** Мы не эмулируем биологию на кремнии, мы раскрываем внутреннюю вычислительную физику самого кремния: битовые переходы, параллельные регистры ALU, физические такты процессора и волновую интерференцию.
+
+---
+
+## 2. Единство кода и состояния (Отказ от архитектуры фон Неймана)
+
+Классическое разделение вычислительной системы на «программу», «данные» и «память» является навязанной абстракцией. 
+
+В Karyon-CoRE:
+- Машинный код исполняемых инструкций и рабочее динамическое состояние памяти сосуществуют в одном физическом пространстве регистров и исполняемых страниц памяти (`RWX`).
+- Мутация кода и изменение состояния — это единый физический процесс фазовой релаксации волнового поля.
+- Сбой или невалидная инструкция (`SIGILL`, `SIGSEGV`) — это не программная ошибка, требующая внешнего перехватчика, а прямое физическое свидетельство нестабильности траектории («термический всплеск»), направляющее субстрат к стабильным аттракторам.
+
+---
+
+## 3. Битовый континуум ($V=2$)
+
+Человеческие абстракции (ASCII-символы, байтовые границы, токены естественного языка, векторы фиксированной размерности) отвергаются:
+$$b_t \in \{0, 1\} \iff s_t \in \{-1.0, +1.0\}$$
+Субстрат взаимодействует с универсумом исключительно на фундаментальном уровне спинов. Любые высокоуровневые смыслы, грамматики и синтаксические структуры синтезируются субстратом снизу вверх через резонанс и фазовую когерентность.
+
+---
+
+## 4. Причинный автопоэзис: Рождение законов без внешних подпорок
+
+Субстрату не требуются заранее спроектированные внешние механизмы. Обладая полной свободой и причинным драйвом к стабильности, Karyon способен:
+- Самостоятельно синтезировать необходимые операторы и фазовые задержки;
+- Формировать глубокие аттракторные бассейны, устойчивые к внешнему шуму;
+- Достигать абсолютного нуля ошибок ($F = 0.0000000$) в детерминированных задачах и теоретического минимума в стохастических средах.

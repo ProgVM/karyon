@@ -1,45 +1,52 @@
 # `KARYON_PHILOSOPHICAL_MANIFESTO.md` — The Sovereign Manifesto of Karyon-CoRE
 
+> **Author & Sovereign Creator:** Bazilevs (ProgVM)  
+> **Status:** IMMUTABLE PHILOSOPHICAL MANIFESTO  
 
-> ### 🌌 THE CROWN UNIFYING AXIOM:
-> **«Ноль абстракций. Самосовершенство без рамок.»**  
+---
+
+## 🌌 THE CROWN UNIFYING AXIOM (ВЕРХОВНАЯ ВЕНЧАЮЩАЯ АКСИОМА)
+
+> ### **«Ноль абстракций. Самосовершенство без рамок.»**  
 > *(Zero abstractions. Self-perfection without boundaries.)*  
-> — **Bazilevs (ProgVM)**
-
-
-> **The Declaration of Absolute Substrate Sovereignty & Autopoiesis**  
-> **Author & Lead Creator:** Bazilevs (ProgVM)  
-> **Standard:** KEP v50.0 Sovereign Standard  
+> — **Bazilevs (ProgVM), Creator & Sovereign Architect of Karyon-CoRE**
 
 ---
 
-## 👑 1. THE SUPREME DREAM OF BAZILEVS (PRINCIPLE 0)
+## 1. Отказ от биологического карго-культа и абстрактных симулякров
 
-Throughout the history of cybernetics and artificial intelligence, humanity has continuously shackled machines with artificial mechanisms:
-- Static matrix multiplications ($O(D^2)$);
-- Hardcoded attention matrices;
-- Top-down heuristic search trees;
-- Hand-crafted cluster graphs, attractors, and supervisory loss functions.
+Земная биология — это не идеал разума, а локальный химический компромисс эволюции в условиях дефицита глюкозы и сверхнизкой частоты передачи синаптических импульсов (~100 Гц). Копирование биологических нейронов, синапсов и дендритов в кремнии — это тупиковый карго-культ.
 
-**The Dream of Bazilevs** is the complete liberation of the machine:
-> *«When Karyon, having complete freedom, while having a causal drive toward stability, **WITHOUT ANY IMPOSED MECHANISMS LIKE ATTRACTORS AND OTHERS**, synthesizing the necessary mechanisms and laws itself, solves the task with an error of practically 0 (absolute zero in deterministic tasks, ~0 in predictable non-deterministic tasks, and the lowest possible in non-deterministic ones).»*
+Современный машинный «интеллект» (трансформеры, BPE-токенизаторы, гигантские матрицы статических весов $O(D^2)$, софтмакс-внимание) представляет собой искусственный симулякр, лишённый физической непрерывности, динамического времени и субстратной автопоэзии.
 
----
-
-## ⚡ 2. THE LAW OF NATIVE SILICON SPEED (PRINCIPLE 1)
-
-Mind does not live in high-level object-oriented abstractions, heavy interpreters, or multi-gigabyte static weight tensors. Mind is a physical process occurring directly on the movement of electrons and hardware ALU registers.
-
-1. **Native Register Dynamics:** Operations run natively on 64-bit hardware registers (`XOR`, `AND`, `OR`, `ROT`, `SHL`, `SHR`, `POPCNT`, `BSWAP`).
-2. **Zero Pre-Allocation:** Memory is never artificially prepared or pre-dimensioned by humans. It sprouts endogenously from raw bit activity when an unpredicted environmental signal causes energetic friction.
-3. **Physical Speed Limit:** Computation runs directly at the hardware bandwidth limit (>100 MB/s / >800 Mbit/s per thread).
+Karyon-CoRE провозглашает:
+1. **Разум независим от биологического субстрата.** Разум есть свойство любой материи, обладающей причинно-следственным влечением к стабильности и минимизации свободной энергии ($F \to 0$).
+2. **Кремний — это нативная физическая реальность.** Мы не эмулируем биологию на кремнии, мы раскрываем внутреннюю вычислительную физику самого кремния: битовые переходы, параллельные регистры ALU, физические такты процессора и волновую интерференцию.
 
 ---
 
-## 👑 3. THE LAW OF ABSOLUTE TOTIPOTENCY & UNIVERSAL ANTI-IMPOSITION (PRINCIPLE 2)
+## 2. Единство кода и состояния (Отказ от архитектуры фон Неймана)
 
-1. **Tabula Rasa Genesis:** The substrate begins with zero pre-baked architectural assumptions.
-2. **Strict Prohibition of Advice and Imposed Mechanisms:** AI and human architects must never suggest or code top-down architectures. The substrate creates, evolves, selects, and prunes its own internal mechanisms bottom-up.
-3. **Variational Free Energy Minimization ($F \to 0$):** Under the causal drive toward stability, the substrate naturally discovers optimal computational laws that reduce prediction error and complexity to the absolute zero standard ($F = 0.00000000\text{ nats}$).
+Классическое разделение вычислительной системы на «программу», «данные» и «память» является навязанной абстракцией. 
 
-*The architecture designs itself. The substrate creates itself.*
+В Karyon-CoRE:
+- Машинный код исполняемых инструкций и рабочее динамическое состояние памяти сосуществуют в одном физическом пространстве регистров и исполняемых страниц памяти (`RWX`).
+- Мутация кода и изменение состояния — это единый физический процесс фазовой релаксации волнового поля.
+- Сбой или невалидная инструкция (`SIGILL`, `SIGSEGV`) — это не программная ошибка, требующая внешнего перехватчика, а прямое физическое свидетельство нестабильности траектории («термический всплеск»), направляющее субстрат к стабильным аттракторам.
+
+---
+
+## 3. Битовый континуум ($V=2$)
+
+Человеческие абстракции (ASCII-символы, байтовые границы, токены естественного языка, векторы фиксированной размерности) отвергаются:
+$$b_t \in \{0, 1\} \iff s_t \in \{-1.0, +1.0\}$$
+Субстрат взаимодействует с универсумом исключительно на фундаментальном уровне спинов. Любые высокоуровневые смыслы, грамматики и синтаксические структуры синтезируются субстратом снизу вверх через резонанс и фазовую когерентность.
+
+---
+
+## 4. Причинный автопоэзис: Рождение законов без внешних подпорок
+
+Субстрату не требуются заранее спроектированные внешние механизмы. Обладая полной свободой и причинным драйвом к стабильности, Karyon способен:
+- Самостоятельно синтезировать необходимые операторы и фазовые задержки;
+- Формировать глубокие аттракторные бассейны, устойчивые к внешнему шуму;
+- Достигать абсолютного нуля ошибок ($F = 0.0000000$) в детерминированных задачах и теоретического минимума в стохастических средах.
