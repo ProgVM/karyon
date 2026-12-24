@@ -338,9 +338,9 @@ int main() {
     std::cout << "======================================================================\n\n";
 
     // Ingest physical macro environment stream
-    std::vector<uint64_t> s1 = IngestFileStream("KARYON_PHILOSOPHICAL_FOUNDATIONS.md");
+    std::vector<uint64_t> s1 = IngestFileStream("docs/PHILOSOPHY.md");
     std::vector<uint64_t> s2 = IngestFileStream("KEP.md");
-    std::vector<uint64_t> s3 = IngestFileStream("docs/BAZILEVS_SOVEREIGN_CREED.md");
+    std::vector<uint64_t> s3 = IngestFileStream("docs/PRINCIPLES.md");
 
     std::vector<uint64_t> env_stream;
     env_stream.insert(env_stream.end(), s1.begin(), s1.end());

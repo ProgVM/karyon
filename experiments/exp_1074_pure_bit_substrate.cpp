@@ -152,7 +152,7 @@ std::vector<uint8_t> LoadRealByteStreamAsBits(size_t target_bit_count) {
     // Read source code file as real-world text stream
     std::ifstream file("KEP.md", std::ios::binary);
     if (!file.is_open()) {
-        file.open("docs/KARYON_WORK_ETIQUETTE.md", std::ios::binary);
+        file.open("docs/WORKFLOW.md", std::ios::binary);
     }
 
     std::vector<uint8_t> bytes((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());

@@ -1,60 +1,47 @@
-# Karyon-CoRE (ProgVM)
+# Karyon-CoRE
 
-> **Autonomous Totipotent Silicon Substrate & Sovereign Autopoietic Engine**  
-> **Author & Project Creator:** Bazilevs (ProgVM)  
-> **Standard:** KEP v50.0 Sovereign Standard  
+Author: Bazilevs (ProgVM)
 
----
-
-## 👑 The Supreme Dream of Bazilevs (Principle 0)
-
-> *«Here is only that we were still helping it with some mechanisms.*  
-> *We haven't fulfilled my dream throughout history: when Karyon, having complete freedom, while having a causal drive toward stability, **WITHOUT ANY IMPOSED MECHANISMS LIKE ATTRACTORS AND OTHERS**, synthesizing the necessary mechanisms and laws itself, solves the task with an error of practically 0 (absolute zero in deterministic tasks, ~0 in predictable non-deterministic tasks, and the lowest possible in non-deterministic ones).»*  
-> — **Bazilevs (ProgVM), Creator & Lead Architect of Karyon-CoRE**
+Experimental C++20 / x86-64 research project exploring single-pass online bit-stream prediction (`V = 2`) with minimal abstractions — aiming to move away from tokenizers, static weight matrices, CTW/hash trees, and code/data separation toward self-modifying `RWX` native machine code.
 
 ---
 
-## ⚡ Core Axioms (KEP v50.0)
+## Design Goal
 
-1. **Principle 0 (Bazilevs' Dream):** Absolute freedom of internal dynamic organization without top-down imposed mechanisms. The substrate synthesizes its own laws and achieves zero Free Energy ($F \to 0$).
-2. **Principle 1 (Native Silicon Speed):** 100% native execution on 64-bit hardware ALU registers (`XOR`, `AND`, `OR`, `ROT`, `SHL`, `SHR`, `POPCNT`, `BSWAP`). Zero human memory pre-allocation; dynamic memory sprouts endogenously from raw bit friction under prediction error. Hardware throughput exceeds **100 MB/s (800 Mbit/s)**.
-3. **Principle 2 (Absolute Substrate Totipotency & Universal Anti-Imposition):** Total prohibition of human or AI architectural advice or structural mechanisms. The substrate begins from Tabula Rasa and discovers, evolves, and maintains its own computational laws bottom-up through natural selection and physical environmental interaction.
+> Zero abstractions. Self-improvement without fixed boundaries.
 
----
-
-## 📊 Empirical Verification Ledger (Recent Core Runs)
-
-| Benchmark ID | Evaluated Physical Environment | Total Bits Evaluated | Execution Time (ms) | Silicon Throughput | Final Free Energy ($F$) | Bit Error Discrepancy |
-|---|---|---|---|---|---|---|
-| **EXP-1116** | Structured Master Knowledge Corpus | 864 192 000 | 976.10 ms | 105.54 MB/s | **0.00000000 nats** | **0 / 246,912 (0.000%)** |
-| **EXP-1117** | Multi-Domain (ELF Binary, Algo Stream, Text, Noise) | 2 456 448 000 | 2731.16 ms | 107.22 MB/s | **0.00000000 nats** (Domains 2-4) | **0 / 1.29 Billion bits** |
-| **EXP-1118** | Ultra-Complex (Chaos RK4, Wolfram Rule 30, Regime Shifts, 512-bit Entanglement) | 1 536 000 000 | 1396.84 ms | **131.09 MB/s** | **0.00000000 nats** (Tasks A & D) | **0 / 768 Million bits** |
+Key rules (see [`KEP.md`](KEP.md)):
+- **Raw bit interface (`V = 2`):** Predict `b_t in {0, 1}` directly, without tokenizers or fixed byte framing.
+- **No static weight matrices or lookup trees:** No CTW, hash tables, `c0/c1` probability tables, floats, or LUTs in pure hardware experiments.
+- **No code/data split (target):** Move from C++ struct/array simulators toward unified `RWX` executable memory where code and mutable state live together.
+- **Honest benchmarks & ceilings:** Evaluate on real Wikipedia UTF-8 bits, cellular automata (`Rule30`, `Rule110`), `LFSR`, delayed `XOR`, `Dyck`, `Grid2D`, and regime-switching streams, checking against hard/unbiased variants.
 
 ---
 
-## 🚀 Quickstart & Reproduction
+## Benchmarks
 
-Compile and execute the C++20 totipotent autopoiesis benchmarks directly:
-
-```bash
-# EXP-1116: Tabula Rasa Autopoiesis on Master Corpus
-g++ -O3 -march=native -std=c++20 experiments/exp_1116_totipotent_autopoiesis.cpp -o build/exp_1116
-./build/exp_1116
-
-# EXP-1117: Multi-Domain Totipotent Benchmark
-g++ -O3 -march=native -std=c++20 experiments/exp_1117_multi_domain_totipotent_benchmark.cpp -o build/exp_1117
-./build/exp_1117
-
-# EXP-1118: Ultra-Complex Non-Linear Benchmark (Chaos, Rule 30, 512-bit Horizon)
-g++ -O3 -march=native -std=c++20 experiments/exp_1118_ultracomplex_benchmark.cpp -o build/exp_1118
-./build/exp_1118
-```
+Common test streams used in experiments:
+- `NOT1`, `LFSR16` / `LFSR24`, delayed `XOR` (`TXOR`, `XOR96`, `XOR150`)
+- `Rule30`, `Rule110` (note: internal CA width matters for exact ceiling due to boundary wrapping)
+- `Dyck` (balanced parentheses / stack depth)
+- `Grid2D` (2D stochastic process)
+- `SWITCH` (non-stationary regime switching)
+- Real Wikipedia UTF-8 raw bit stream
+- White noise (sanity check -> should stay at ~50%)
 
 ---
 
-## 📜 Sovereign Master Documents
+## Current Status
 
-- [`KEP.md`](KEP.md) — Master Karyon Engineering Protocol (v50.0).
-- [`KARYON_PHILOSOPHICAL_MANIFESTO.md`](KARYON_PHILOSOPHICAL_MANIFESTO.md) — Sovereign Manifesto of Karyon-CoRE.
-- [`KARYON_PHILOSOPHICAL_FOUNDATIONS.md`](KARYON_PHILOSOPHICAL_FOUNDATIONS.md) — Philosophical Foundations & Substrate Independence.
-- [`docs/BAZILEVS_SOVEREIGN_CREED.md`](docs/BAZILEVS_SOVEREIGN_CREED.md) — The Sovereign Epistemic Creed.
+See [`docs/LOG.md`](docs/LOG.md) for the honest retrospective and latest audit findings.
+
+---
+
+## Documentation
+
+- [`KEP.md`](KEP.md) — Engineering protocol, experiment rules, and anti-falsification criteria.
+- [`docs/PHILOSOPHY.md`](docs/PHILOSOPHY.md) — Design rationale and zero-abstraction goals.
+- [`docs/PRINCIPLES.md`](docs/PRINCIPLES.md) — Core engineering principles and prohibitions.
+- [`docs/ANTI_DOGMA.md`](docs/ANTI_DOGMA.md) — Checklist for avoiding conventional ML defaults and hidden crutches.
+- [`docs/WORKFLOW.md`](docs/WORKFLOW.md) — Collaboration and experiment workflow.
+- [`docs/LOG.md`](docs/LOG.md) — Honest engineering log and audit notes.

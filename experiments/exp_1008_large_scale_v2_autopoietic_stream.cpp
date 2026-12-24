@@ -1,6 +1,6 @@
 // ============================================================================
 // KARYON-CORE EXP-1008: HIGH-SPEED CONTINUOUS V=2 AUTOPOIETIC STREAM BENCHMARK
-// Standard: KEP v40.0 Master Specification | KEP Rule #7 & KARYON_WORK_ETIQUETTE.md
+// Standard: KEP v40.0 Master Specification | KEP Rule #7 & docs/WORKFLOW.md
 // Principles: 0 (Bazilevs' Axiom), 1 (Substrate), 4 (Bit-Spin V=2), 8 & 9
 //
 // PURE EXP-1007 ALGORITHM EXTENDED TO MEGABYTE/GIGABYTE CONTINUOUS STREAMS
@@ -183,7 +183,7 @@ int main(int argc, char** argv) {
 
     std::cout << "==================================================================================\n";
     std::cout << "  KARYON-CORE EXP-1008: CONTINUOUS MEGABYTE V=2 AUTOPOIETIC STREAM BENCHMARK\n";
-    std::cout << "  Standard: KEP v40.0 Master Specification | KEP Rule #7 & KARYON_WORK_ETIQUETTE.md\n";
+    std::cout << "  Standard: KEP v40.0 Master Specification | KEP Rule #7 & docs/WORKFLOW.md\n";
     std::cout << "  Stream Volume Per Domain: " << stream_mb << " MB | Total: " << (stream_mb * 3) << " MB\n";
     std::cout << "==================================================================================\n\n";
 

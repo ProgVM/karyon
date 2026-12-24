@@ -27,8 +27,8 @@ def run_exp_309_bimodal_reality_stream():
     dim = 16
     batch_size = 32
 
-    # 1. Load Text Corpus from KARYON_PHILOSOPHICAL_FOUNDATIONS.md
-    corpus_path = os.path.join(os.path.dirname(__file__), '..', 'KARYON_PHILOSOPHICAL_FOUNDATIONS.md')
+    # 1. Load Text Corpus from docs/PHILOSOPHY.md
+    corpus_path = os.path.join(os.path.dirname(__file__), '..', 'docs/PHILOSOPHY.md')
     if os.path.exists(corpus_path):
         with open(corpus_path, 'r', encoding='utf-8') as f:
             raw_text = f.read()

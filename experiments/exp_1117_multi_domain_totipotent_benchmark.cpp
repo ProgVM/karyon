@@ -431,7 +431,7 @@ int main() {
     std::vector<uint64_t> d2_stream = GenerateAlgorithmicStream(3000);
 
     // Domain 3: Structured Knowledge Corpus
-    std::vector<uint64_t> d3_1 = IngestBinaryFile("KARYON_PHILOSOPHICAL_FOUNDATIONS.md");
+    std::vector<uint64_t> d3_1 = IngestBinaryFile("docs/PHILOSOPHY.md");
     std::vector<uint64_t> d3_2 = IngestBinaryFile("KEP.md");
     std::vector<uint64_t> d3_stream = d3_1;
     d3_stream.insert(d3_stream.end(), d3_2.begin(), d3_2.end());

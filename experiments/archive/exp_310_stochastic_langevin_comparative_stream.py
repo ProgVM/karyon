@@ -55,7 +55,7 @@ def run_exp_310_stochastic_langevin_comparative_stream():
 
     # 1. Load Real Text Stream Data (Alpaca / Foundations)
     corpus_files = [
-        os.path.join(os.path.dirname(__file__), '..', 'KARYON_PHILOSOPHICAL_FOUNDATIONS.md'),
+        os.path.join(os.path.dirname(__file__), '..', 'docs/PHILOSOPHY.md'),
         os.path.join(os.path.dirname(__file__), '..', 'KEP.md')
     ]
     raw_text = ""

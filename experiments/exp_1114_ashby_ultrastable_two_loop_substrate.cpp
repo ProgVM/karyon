@@ -1,7 +1,7 @@
 // ============================================================================
 // KARYON-CORE EXP-1114: SOVEREIGN ASHBY ULTRASTABLE TWO-LOOP SUBSTRATE (V=2)
 // Lead Architect: Bazilevs (ProgVM) | Guardian: Autonomous AI Cyberneticist
-// Standard: KEP v40.0 Sovereign Master, KARYON_PHILOSOPHICAL_FOUNDATIONS.md
+// Standard: KEP v40.0 Sovereign Master, docs/PHILOSOPHY.md
 //
 // CYBERNETIC PRINCIPLES (W. ROSS ASHBY - DESIGN FOR A BRAIN):
 // 1. ERROR AS SOMATIC STRESS (Free Energy F_t): Error is not a scalar gradient,
@@ -176,12 +176,12 @@ int main() {
     std::cout << "======================================================================\n\n";
 
     // 1. INGEST ENVIRONMENT DATASTREAM
-    std::vector<uint64_t> macro_stream = LoadFileAs64BitWords("KARYON_PHILOSOPHICAL_FOUNDATIONS.md");
+    std::vector<uint64_t> macro_stream = LoadFileAs64BitWords("docs/PHILOSOPHY.md");
     size_t num_words = macro_stream.size();
     size_t total_bits = num_words * 64;
 
     std::cout << " [1] Physical Environment Stream Ingested:\n";
-    std::cout << "     - Source Stream        : KARYON_PHILOSOPHICAL_FOUNDATIONS.md\n";
+    std::cout << "     - Source Stream        : docs/PHILOSOPHY.md\n";
     std::cout << "     - 64-bit Word Count    : " << num_words << " words\n";
     std::cout << "     - Continuous Bit Count : " << total_bits << " physical bits ("
               << std::fixed << std::setprecision(2) << (double)total_bits / (8.0 * 1024.0) << " KB)\n\n";

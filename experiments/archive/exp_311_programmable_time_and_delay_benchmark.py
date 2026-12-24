@@ -121,7 +121,7 @@ def run_exp_311_benchmark():
     print("=" * 80)
 
     # Load Real Stream Data
-    corpus_file = os.path.join(os.path.dirname(__file__), '..', 'KARYON_PHILOSOPHICAL_FOUNDATIONS.md')
+    corpus_file = os.path.join(os.path.dirname(__file__), '..', 'docs/PHILOSOPHY.md')
     if os.path.exists(corpus_file):
         with open(corpus_file, 'r', encoding='utf-8') as f:
             raw_text = f.read()

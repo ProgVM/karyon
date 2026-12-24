@@ -353,7 +353,7 @@ int main() {
     std::cout << "======================================================================\n\n";
 
     // 1. INGEST MULTI-STAGE MACRO ENVIRONMENT DATASTREAM
-    std::vector<uint64_t> stream1 = LoadFileAs64BitWords("KARYON_PHILOSOPHICAL_FOUNDATIONS.md");
+    std::vector<uint64_t> stream1 = LoadFileAs64BitWords("docs/PHILOSOPHY.md");
     std::vector<uint64_t> stream2 = LoadFileAs64BitWords("KEP.md");
     std::vector<uint64_t> stream3 = LoadFileAs64BitWords("experiments/exp_1114_ashby_ultrastable_two_loop_substrate.cpp");
 

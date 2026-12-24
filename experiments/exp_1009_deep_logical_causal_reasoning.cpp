@@ -1,6 +1,6 @@
 // ============================================================================
 // KARYON-CORE EXP-1009: DEEP NON-MARKOVIAN CAUSAL LOGICAL REASONING
-// Standard: KEP v40.0 Master Specification | KEP Rule #7 & KARYON_WORK_ETIQUETTE.md
+// Standard: KEP v40.0 Master Specification | KEP Rule #7 & docs/WORKFLOW.md
 // Principles: 0 (Bazilevs' Axiom), 1 (Substrate), 4 (Bit-Spin V=2), 6 (Causal Credit),
 //             8 (Unshackled Flow), 9 (Sovereign Self-Control & Sufficient Time)
 //
