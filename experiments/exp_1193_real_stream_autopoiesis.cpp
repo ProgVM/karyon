@@ -1,4 +1,4 @@
-#include "src/karyon_silicon_substrate.hpp"
+#include "archive/legacy_core/src/karyon_silicon_substrate.hpp"
 #include "experiments/exp_universal_substrate_benchmark.hpp"
 #include <iostream>
 #include <vector>

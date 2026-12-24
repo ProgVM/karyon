@@ -2,10 +2,12 @@ user_message.txt
 *.tmp
 *.temp
 build/
+target/
 *.kcore
 karyon_agent_runtime/
 .agent_db/
 *.agent.db
+.env
 __pycache__/
 *.so
 *.o
