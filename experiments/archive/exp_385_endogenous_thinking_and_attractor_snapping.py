@@ -2,8 +2,8 @@
 EXP-385: Endogenous Latent Recurrent Thinking & Attractor Phase Snapping (ELRT-APS)
 ========================================================================================
 Sovereign Architectural Mandate from Bazilevs & Gema:
-"всем чем-либо должен управлять сам Карион, а не хардкодоп снаружи"
-"Даём. Я поражаюсь, что ты не сделал это ранее."
+"Everything must be governed endogenously by Karyon itself, never hardcoded from the outside"
+"Granted. I am amazed you haven't implemented this earlier."
 
 To shatter the final barrier preventing prediction error from plunging toward 0.000:
 1. Decoupling Problem Time from Thinking Time (KEP Principle 21 & Principle 22.3):
@@ -13,6 +13,7 @@ To shatter the final barrier preventing prediction error from plunging toward 0.
      Gate (gamma_halt) decides that internal Free Energy / Prediction Entropy has reached
      equilibrium, or internal cognitive budget is satisfied.
 2. Wave-Particle Dualism & Attractor Phase Snapping (KEP Principle 22.4):
+
    - Continuous realm: Smooth state dynamics, continuous Hopfield memory reading/writing,
      and multi-timescale laminar integration.
    - Discrete realm: Motor emission undergoes sharp Attractor Phase Snapping (APS).
