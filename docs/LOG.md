@@ -127,3 +127,26 @@ Added: `UnifiedRWXArena` (`mmap(RWX)` + `PROT_NONE` guard) with native x86-64 st
 
 ### Honest Disclosure (Still Open — Do NOT Overclaim!)
 `EXP-1367` executes **active inference** as emitted x86-64 bytes inside `UnifiedRWXArena`, **but induction/search still lives in C++20 across 4 distinct structural primitives** (suffix tree, periodic GF(2), `k=2..4` LIFO + `Q`, 3-tap stride purity). It is a clean, honest milestone — **NOT** yet true zero-prior single-law RWX self-induction. Next step: fold induction/update itself into self-modifying RWX and remove the named primitive split.
+
+---
+
+## 2026-12-26 — EXP-1368..1384: Karyon-4 (Deleted StrideLaw, SuffixTrie, Standalone GF(2), & GenericStackWire)
+
+### Why We Discarded EXP-1367's 4 Named Primitives
+Per `bazilevs_true_karyon_charter`, `EXP-1367` still split logic across 4 named C++ classes (`Tree`, `PeriodicGF2`, `GeneralStack`, `StrideLaw`). In `EXP-1368..1384`, we derived and tested minimal first-principles replacements directly on silicon:
+
+1. **Signed Residual-Pull RWX Tree (`EXP-1371..1377`)**: Single primitive tracking only bipolar `(q, n, dg, dn)` and centered covariance of signed residual `r_t`. Automatically pulls exact causal neighborhood lags (`[129, 128, 127]` for `Rule30_W128`, `[1025, 1024, 1023]` for `Rule30/110_W1024`) with **zero `StrideLaw`**. Result: `Rule30_W1024 = 99.94%` in **11 nodes**, `Rule110_W1024 = 99.97%` in **15 nodes**, `Rule110_W16 = 100.00%`, `Rule184_W128 = 99.35%`, and **5/5 WhiteNoise `nd=1, cm=1`**.
+2. **Lazy In-Leaf `POPCNT` XOR-Annihilation (`EXP-1368..1382`)**: Only created inside a root leaf that stalls with zero single-lag correlation. Dynamic `P=1..8 × H=64..1024`. Result: `LFSR24 = 100.00%`, `LFSR31 = 100.00%`, `Rule150_W128 = 99.21%` (exact `99.27%` wrap ceiling), and **all 5/5** `XOR150/300/60_P3/73_P5/1024 = 100.00%` target accuracy.
+3. **Bounded-Integral `SP` Physical Invariant (`EXP-1383`)**: Zero Dyck knowledge — checks only whether the running integer sum `Q` stays bounded (`Range(Q)^2 * 16 < N && bh >= 12`) across `k=1..8`. Measured **500× signal separation**: `bh = 1,191..3,382, R^2/N = 0.003..0.004` on `StickyDyck12`/`Dyck2`/`Dyck3bit` (all shifts!) vs `bh = 1..7, R^2/N = 0.35..1452` on `Rule30`, `Wiki`, and `WhiteNoise`.
+
+### EXP-1384 (`experiments/exp_1384_karyon4_rwx.cpp`) — Full 32-Domain Verified Results
+- **5/5 WhiteNoise seeds**: `49.39%, 49.44%, 50.02%, 49.86%, 48.48%` — **ALL 5/5 `nd=1, cm=1, xor=0, sp(0,0,0)`**.
+- **Linear / Periodic**: `NOT1=100% (3 nd)`, `Period5=100% (3 nd)`, `Period7=100% (3 nd)`, `LFSR24=100%`, `LFSR31=100%`.
+- **Phase / Long-Lag XOR**: `XOR150(P=2)=100%`, `XOR300(P=2)=100%`, `XOR60(P=3)=100%`, `XOR73(P=5)=100%`, `XOR1024(P=2)=100%` (all `nd=1`).
+- **Context-Free / Balance (at exact Bayes!)**: `StickyDyck12=71.83%` (Bayes `72.53%`), `Dyck2_d8_sh0=76.56%` / `sh1=74.99%` (Bayes `76.51%`), `Dyck3bit_d8_sh0=79.83%` / `sh2=79.84%` (Bayes `79.59%`).
+- **Chaotic / Wide CA (zero `StrideLaw`!)**: `Rule30_W16=97.76%`, `Rule110_W16=100.00%`, `Rule30_W128=99.52% (25 nd)`, `Rule45_W128=99.35% (29 nd)`, `Rule54_W128=96.44%`, `Rule90_W128=100.00% (41 nd)`, `Rule110_W128=99.69% (43 nd)`, `Rule150_W128=99.21%`, `Rule184_W128=99.35% (65 nd)`, `Rule30_W1024=99.94% (11 nd)`, `Rule110_W1024=99.97% (15 nd)`.
+- **Real Text**: `Wiki_1M = 79.68%` (`nd=9,279, cm=685, 1.53 µs/b`, no local fallback).
+
+### Honest Open Gaps (Next Cycle: `EXP-1385+`)
+1. `Wiki_1M = 79.68%` vs `90.16%` exact suffix-trie ceiling (`EXP-1355`) — need rare-context local refinement that does NOT degrade `Rule54_W128` (`96.44%` -> `99.75%`) or `WN 5/5` (`nd=1`).
+2. `Karyon-4` executes inference via emitted x86-64 bytes in `KaryonRWXArena` (`MOV RAX,-L; MOVZX; TEST; JNZ; JMP` + `POPCNT`), while induction still runs in C++20. Full in-arena self-induction + non-stationary switch recovery (`NOT1 -> LFSR24 -> Rule30 -> Dyck2 -> Wiki -> WN`) is the next frontier.
