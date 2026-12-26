@@ -40,3 +40,23 @@ Unvarnished retrospective of what actually worked, what was a disguised crutch, 
 2. Solve genuinely long-range / high-period tasks (`LFSR24`, `XOR150`, `Rule30 W=128`) where previous `RWX` prototypes collapsed to ~50%.
 3. Handle true stack/depth structure (`Dyck` boundaries) without hand-coded counters.
 4. Note on repo state: this container is checked out at `fc08ef9` (`origin/main`); local `exp_12*` source files from earlier unpushed runs are not present in this working tree.
+
+---
+
+## Honest Audit: First-Principles Pause (`EXP-1333..1347`)
+
+Full thinking notes saved in `docs/KARYON_THINKING_NOTES.md` (no permanent architecture claimed yet).
+
+### Drift Caught in `EXP-1333..1344`
+- Despite moving the mutator inside `RWX`, `EXP-1333..1344` still depended on a **host C++ GA (`K=256` arenas)**, an **external Laplace e-process (`Q32 + exp2`)**, **fixed `12B` slot framing**, and a **`mem_off` code/data split** (while fully unguarded `U1` self-write hit `1980/2000` eval faults and killed `5/5` isolated children).
+- Across epochs we swung between **Smart Frankenstein** (`EXP-1296`: 3 separate walled modules `SplitCell` + `GF(2)` with `mode 2` cubic features + `EnvelopeUnit` + `stride` + `if/else` router) and **Blind Soup** (`EXP-1344`: blind random mutations with zero causal credit assignment → `Wiki 68.37%`, `Rule30 50%`, `LFSR24 50%`, `Dyck 64.45%`).
+
+### Key Mathematical & Diagnostic Findings (`EXP-1345..1347` + bipolar check)
+1. **Kearns (1998) SQ / parity lower bound**: blind/Hebbian/GA/TriGate substrates cannot solve arbitrary zero-gradient parity (`LFSR24+`) in polynomial time without exact `XOR` cancellation (`a ^ a = 0`).
+2. **All 256/256 ECAs solve at `depth <= 2` (`0/8` errors)** with zero `mode 2` cubic features by splitting on the single lag maximizing residual-error separation (`|P(e=1|x=1) - P(e=1|x=0)|`) over affine `GF(2)` leaves.
+3. **1.5% CA boundary-wrap poisoning**: dense `D=256` `GF(2)` fails `98.2%` of the time (`0.985^256 = 1.77%`), solved by protecting `GF(2)` hypotheses with out-of-sample integer Wald charge `q^2/(n+1)` + overconfident heat melt (`+2/-1`).
+4. **Honest `Dyck-2` ceiling audit**: fixed my own ceiling bug (`65.59%` was wrong; true conditional LIFO-stack Bayes optimum is **`76.49%`**). `Dyck2+Q = 66.74%` is honestly **`-9.75%`** below the true stack ceiling because a scalar charge `Q_t` is not a LIFO stack.
+5. **Single uniform diagnostic prototype (`EXP-1346/1347` — NOT claimed as final Karyon; still C++ structs/tree/`GF(2)`/`c0,c1`):**
+   - `NOT1 100.00%`, `Period5 100.00%`, `LFSR24 100.00%` (1 node), `XOR_d3 75.92%` (`odd=100.00%`, 0 clock bits), `Rule30_W128 99.54%` (11 nodes), `Rule110_W128 99.55%` (17 nodes), `StickyDyck12+Q 71.83%` (15 nodes, no `EnvelopeUnit`), `SWITCH 100.00%`, `WhiteNoise 50.19%` (1 node, 0 splits), `Wiki_1M 84.48%` (867 nodes, 670ms).
+   - Pure bipolar variant (0 `c0/c1` counters, only `q, fq, eq`): `WhiteNoise 50.19%` (1 node, 0 splits), `Wiki_1M D=32+T 85.29%` (16,729 nodes, 680ms), `StickyDyck12+Q 66.59%` (regression).
+   - Still honestly unsolved: `XOR150` (`odd=50.50%`), `Dyck-2` (`-9.75%` vs stack Bayes ceiling `76.49%`), and compiling the unified substrate natively inside one contiguous `RWX` arena without C++ structs.
