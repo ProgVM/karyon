@@ -97,3 +97,33 @@ Full thinking notes saved in `docs/KARYON_THINKING_NOTES.md` (no permanent archi
 3. **`GF(2)` parity law**: evaluation & elimination still run in C++ (`GF2Law`), not emitted as inline `popcnt` inside the RWX slot yet.
 4. **`Wiki_1M = 85.27%`**: still `~3.9%` below PPM (`~89.17%`) and `~3.0%` below `EXP-1231` (`88.26%`), because MDL penalty `th = bl32(sn*nb)+4` stops growth at `3,881` nodes vs `~30k+` needed for 24-bit ASCII trigrams.
 5. **Note on `EXP-1351` 5-seed `WhiteNoise`**: `EXP-1351` output was truncated before showing all 5 seeds — re-check explicitly in the next run before claiming `5/5`.
+
+---
+
+## 2026-12-26 — EXP-1353..1367: Honest Audit of EXP-1352 + Karyon-2c (Single-Arena x86-64 Inference Stubs)
+
+### Honest Audit of `EXP-1352` (Why It Violated Zero-Crutch Standards)
+1. `GenericStackWire` was a hardcoded 2-bit-phase `Dyck2` parser (`phase ∈ {0,1}`, `open_val ∈ {0,1}`, `stk.size() < 256`).
+2. `BitTrace::pack` baked in `META=16` (`t & 15`, `Q - Q_min` 8 bits, 4 stack bits) + hard ceiling `D_lag = 256`.
+3. `GF2Law` ran out-of-RWX in C++ with `piv_mask[512][8]`, `heat >= 16`, overriding RWX output.
+4. `speculative_phase` was hardcoded specifically at root `id == 0` for `t & 1` (`XOR150`).
+5. `Wiki_1M` dropped to `85.27%` (vs `88.26%` in `EXP-1231` and `90.16%` exact suffix-trie ceiling in `EXP-1355`).
+
+### EXP-1353..1366 Key Findings
+- **Suffix-trie ceiling (`EXP-1354..1357`)**: With zero clock, zero `Q`, zero stack, zero `c0/c1`, zero float, a pure bipolar causal suffix tree reaches **90.16%** (`d=32`) on `Wiki_1M` in `0.30 µs/b`; with prequential delta-gain `dg^2 > K*(dn+1)`, `K=12` achieves **87.03%** (`comm=4,059`) on `Wiki_1M` and **`comm=1` (0 false committed splits!) on 5/5 WhiteNoise seeds**.
+- **Exact Bayes ceilings computed (`EXP-1365`)**: `Dyck2_d8 = 76.51%`, `Dyck3bit_d8 = 79.59%`, `StickyDyck12 = 72.53%`.
+- **Periodic-P × Doubling-H GF(2) (`EXP-1358`)**: Replacing `id==0, t&1, D_lag=256` with lazy `P=1..8` × `H=64..1024` solves `LFSR24 (100%)`, `LFSR31 (99.99%)`, `XOR150 (100%)`, `XOR300 (100%)`, `XOR60 P=3 (100%)`, `XOR73 P=5 (100%)`, and `XOR1024 (99.99%)`.
+- **Rule184_W128 root cause (`EXP-1366`)**: `gf2(6,128)` was blindly overwriting `stride(S=128)` after `tree_perfect` flickered on a traffic stripe. Replacing blind overwrite with Wald-charge arbitration moved `Rule184_W128` from `96.38% -> 98.54%`.
+
+### EXP-1367 (`experiments/exp_1367_karyon2c_rwx.cpp`) — 29/29 Domain Benchmark
+Removed: `c0/c1`, floats, `CTW`, `mode2`, `Envelope`, `speculative_phase`, `t&1`, `D_lag=256`, `GenericStackWire`, clock/`Q` tree wires.
+Added: `UnifiedRWXArena` (`mmap(RWX)` + `PROT_NONE` guard) with native x86-64 stubs for tree traversal, hardware `POPCNT` GF(2) parity, and 3-tap stride lookup.
+- **5/5 WhiteNoise seeds (`K_WALD=12`)**: `49.39%, 49.44%, 50.02%, 49.85%, 48.48%` — **ALL `comm = 1`** (0 false splits!).
+- **Linear/Periodic XOR**: `NOT1=100%`, `Period5=100%`, `Period7=100%`, `LFSR24=100%`, `LFSR31=99.99%`, `XOR150(P=2)=100%`, `XOR300(P=2)=100%`, `XOR60(P=3)=100%`, `XOR73(P=5)=100%`, `XOR1024(P=2)=99.99%`.
+- **Pushdown / Balance (near Bayes!)**: `Dyck2_d8_sh0=76.38%` (Bayes `76.51%`), `Dyck2_d8_sh1=74.99%`, `Dyck3bit_d8_sh0=79.79%` (Bayes `79.59%`), `Dyck3bit_d8_sh2=79.80%`, `StickyDyck12=71.24%` (Bayes `72.53%`).
+- **Wide / Chaotic CA**: `Rule30_W16=96.53%`, `Rule110_W16=96.89%`, `Rule30_W128=99.52%`, `Rule45_W128=99.50%`, `Rule110_W128=99.56%`, `Rule184_W128=98.54%`, `Rule54_W128=99.41%`, `Rule110_W1024=99.97%`, `Rule30_W1024=99.94%`.
+- **Real Text**: `Wiki_1M = 87.03%` (`comm=4,059`, `4.39 µs/b`, beating `EXP-1352` by `+1.76%`).
+- **Non-stationary switch (`EXP-1363`)**: `NOT1 -> LFSR24 -> Rule30_W128` = `100.00% -> 100.00% -> 99.55%`.
+
+### Honest Disclosure (Still Open — Do NOT Overclaim!)
+`EXP-1367` executes **active inference** as emitted x86-64 bytes inside `UnifiedRWXArena`, **but induction/search still lives in C++20 across 4 distinct structural primitives** (suffix tree, periodic GF(2), `k=2..4` LIFO + `Q`, 3-tap stride purity). It is a clean, honest milestone — **NOT** yet true zero-prior single-law RWX self-induction. Next step: fold induction/update itself into self-modifying RWX and remove the named primitive split.
