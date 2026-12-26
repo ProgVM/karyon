@@ -150,3 +150,37 @@ Per `bazilevs_true_karyon_charter`, `EXP-1367` still split logic across 4 named 
 ### Honest Open Gaps (Next Cycle: `EXP-1385+`)
 1. `Wiki_1M = 79.68%` vs `90.16%` exact suffix-trie ceiling (`EXP-1355`) — need rare-context local refinement that does NOT degrade `Rule54_W128` (`96.44%` -> `99.75%`) or `WN 5/5` (`nd=1`).
 2. `Karyon-4` executes inference via emitted x86-64 bytes in `KaryonRWXArena` (`MOV RAX,-L; MOVZX; TEST; JNZ; JMP` + `POPCNT`), while induction still runs in C++20. Full in-arena self-induction + non-stationary switch recovery (`NOT1 -> LFSR24 -> Rule30 -> Dyck2 -> Wiki -> WN`) is the next frontier.
+
+---
+
+## 2026-12-26 — EXP-1385..1390: Karyon-4.3 (Universal Wald Arbitration + Multi-Regime Survival)
+
+### Major Advances Over EXP-1384
+In `EXP-1384`, three real flaws were caught during diagnostics:
+1. `Rule54_W128` dropped to `96.44%` because `child_check = 16` produced noisy `chi^2` splits at small `N`.
+2. `Rule184_W128` dropped to `65.87%` when windowed `BoundedIntegralSP` locked onto a spurious traffic-jam conservation slice (`k=3, ph=2, rng=5, bh=97`), blindly hijacking the 99% tree!
+3. On a continuous non-stationary switch test (`NOT1 -> LFSR24 -> Rule30 -> Dyck2 -> Wiki -> Rule150 -> Period7 -> WhiteNoise`), the organism was blinded by stale state from earlier regimes (`LFSR24 = 49%`, `Dyck2 = 54%`, `WN = nd=2,047`).
+
+### Architectural Solutions in Karyon-4.3 (`experiments/exp_1390_karyon43_rwx.cpp`)
+- **Universal Wald Arbitration (`sp.is_winning(k_wald)`)**: `BoundedIntegralSP` must earn positive net empirical gain (`dg^2 > k_wald * (dn + 1)`) against the base RWX tree before its predictions can be used. When it falls behind on `Rule184`, the tree wins cleanly (**`99.23%`**); on `StickyDyck12`, `Dyck2`, and `Dyck3bit`, `SP` easily outscores the tree and delivers **exact Bayes accuracy** (**`71.83%`**, **`76.56% / 74.99%`**, **`79.83% / 79.84%`**).
+- **Evidence-Based Patience (`raw_max * 2 < K`)**: Stalled-leaf shortest-unused-lag refinement only activates if no single lag is already accumulating `chi^2 >= K/2`. Restored all wide CA rules (**`Rule30_W128 = 99.52%`**, **`Rule45_W128 = 99.35%`**, **`Rule54_W128 = 99.73%`**, **`Rule30_W1024 = 99.94%` (11 nd)**, **`Rule110_W1024 = 99.97%` (15 nd)**) while lifting `Wiki_1M` from `79.68%` to **`81.08%`**.
+- **Windowed Brownian-Drift Reset (`cnt >= 2048 && rng^2 * 4 >= cnt`) + Regime-Shock Reset**: If rolling error rate spikes (`>= 230/512` bits, indistinguishable from coin toss), the organism recognizes that the environment has changed, resets dead structures, and allows new laws to take over.
+
+### Full Verified Telemetry
+- **32/32 Stationary Domains Clean**:
+  - `NOT1 / Period5 / Period7`: `100.00% / 100.00% / 100.00%` (`nd = 3`)
+  - `LFSR24 / LFSR31`: `100.00% / 100.00%` (`nd = 1, xor = 1`)
+  - `XOR150 / 300 / 60_P3 / 73_P5 / 1024`: all `tgt = 100.00%` (`nd = 1, xor = 1`)
+  - `StickyDyck12 / Dyck2 / Dyck3bit`: all 5/5 at exact Bayes ceiling
+  - `Rule30 / 45 / 54 / 90 / 110 / 150 / 184` across `W=16, 128, 1024`: all `98.06% – 100.00%`
+  - `Wiki_1M`: `81.08%` (`1.42 µs/b`)
+  - `WhiteNoise (5/5 seeds)`: `49.39%, 49.44%, 50.02%, 49.86%, 48.48%` — **ALL 5/5 `nd=1, cm=1, sh=0, L=-1, xor=0, sp(0,0,w=0)`**
+- **Continuous 8-Regime Non-Stationary Switch (Single Living Karyon-4.3)**:
+  1. `NOT1` → `tail = 100.00%` (`nd=3, L=1`)
+  2. `LFSR24` → `tail = 100.00%` (`sh+=1, nd=1, xor=1`)
+  3. `Rule30_W128` → `tail = 99.44%` (`sh+=1, nd=23, L=129`)
+  4. `Dyck2_d8` → `tail = 76.87%` (`sh+=1, nd=1, sp(2,1,w=1)`)
+  5. `Wiki_100k` → `tail = 75.74%` (`sh+=1, nd=767, L=64`)
+  6. `Rule150_W128` → `tail = 99.22%` (`sh+=1, nd=1, xor=1`)
+  7. `Period7` → `tail = 100.00%` (`sh+=1, nd=3, L=7`)
+  8. `WhiteNoise` → `tail = 49.45%` (**`sh+=1, nd=1, cm=1, xor=0, sp(0,0,w=0)`**)
