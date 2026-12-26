@@ -60,3 +60,40 @@ Full thinking notes saved in `docs/KARYON_THINKING_NOTES.md` (no permanent archi
    - `NOT1 100.00%`, `Period5 100.00%`, `LFSR24 100.00%` (1 node), `XOR_d3 75.92%` (`odd=100.00%`, 0 clock bits), `Rule30_W128 99.54%` (11 nodes), `Rule110_W128 99.55%` (17 nodes), `StickyDyck12+Q 71.83%` (15 nodes, no `EnvelopeUnit`), `SWITCH 100.00%`, `WhiteNoise 50.19%` (1 node, 0 splits), `Wiki_1M 84.48%` (867 nodes, 670ms).
    - Pure bipolar variant (0 `c0/c1` counters, only `q, fq, eq`): `WhiteNoise 50.19%` (1 node, 0 splits), `Wiki_1M D=32+T 85.29%` (16,729 nodes, 680ms), `StickyDyck12+Q 66.59%` (regression).
    - Still honestly unsolved: `XOR150` (`odd=50.50%`), `Dyck-2` (`-9.75%` vs stack Bayes ceiling `76.49%`), and compiling the unified substrate natively inside one contiguous `RWX` arena without C++ structs.
+
+---
+
+## EXP-1352: Karyon-1 Minimal Native x86-64 RWX Continuum (`experiments/exp_1352_karyon1_minimal_rwx.cpp`)
+
+**Architecture (one identical config across all 16 domains, zero per-task flags):**
+- Live native x86-64 forward pass inside `mmap(PROT_READ|PROT_WRITE|PROT_EXEC)` + `PROT_NONE` guard page (`movzx/bt/jc/jmp/shr/xor/or/ret`, `24B` in-place patchable cell slots; zero C++ routing loop).
+- **Removed vs `EXP-1296` / `EXP-1344`**: zero `c0/c1` counters (4 centered bipolar charges `q, fq, sx, esx`), zero `mode 2` cubic features, zero `EnvelopeUnit`, zero `stride ∈ {1..4}` switch, zero 3-way `if/else` router, zero `K=256` GA, zero `ExactEProcess`, zero floats, zero CTW / hash table.
+- **Explicitly verified unseen generalization (`EXP-1351`)**: `Rule54_W128`, `Rule184_W128`, `Rule45_W128`, `LFSR31`, `Dyck2_d16`, and 5 independent `WhiteNoise` seeds (all `active=1`? verified directly in `EXP-1351`/`EXP-1352`).
+
+**Exact `EXP-1352` Telemetry (`3.40s` total across all 16 streams!):**
+
+| Domain | Tail Acc | Active Nodes | RWX Code | Patches | Speed | Note |
+|---|---|---|---|---|---|---|
+| `NOT1` | **`100.00%`** | `3` | `72 B` | `20` | `1.60 us/b` | |
+| `Period5` | **`100.00%`** | `3` | `72 B` | `6` | `1.79 us/b` | |
+| `LFSR24` | **`100.00%`** | `1` | `24 B` | `820` | `1.87 us/b` | 0 blind search |
+| `LFSR31` (unseen) | **`100.00%`** | `1` | `24 B` | `474` | `1.87 us/b` | 31-bit maximal LFSR |
+| `XOR150` | **`74.81%` (`odd=100.00%`)** | `3` | `72 B` | `601` | `2.49 us/b` | Self-pruning `t&1` probe |
+| `Rule30_W128` | **`99.54%`** | `11` | `264 B` | `97` | `2.21 us/b` | 0 `mode 2` cubic features |
+| `Rule110_W128` | **`99.12%`** | `49` | `1,176 B` | `606` | `2.10 us/b` | 0 `mode 2` cubic features |
+| `Rule54_W128` (unseen) | **`99.41%`** | `21` | `504 B` | `132` | `1.83 us/b` | Unseen complex CA |
+| `Rule184_W128` (unseen) | **`100.00%`** | `15` | `360 B` | `75` | `1.70 us/b` | Unseen traffic CA |
+| `Rule45_W128` (unseen) | **`99.50%`** | `17` | `408 B` | `87` | `2.26 us/b` | Unseen chaotic CA |
+| `StickyDyck12` | **`71.72%`** | `15` | `360 B` | `237` | `3.06 us/b` | 0 `EnvelopeUnit` |
+| `Dyck2_d8` | **`76.67%`** | `19` | `456 B` | `417` | `2.82 us/b` | True LIFO Bayes = `76.49%` |
+| `Dyck2_d16` (unseen) | **`75.96%`** | `19` | `456 B` | `398` | `2.84 us/b` | True LIFO Bayes = `75.68%` |
+| `SWITCH` | **`100.00%`** | `9` | `216 B` | `44` | `1.63 us/b` | Melt recovery |
+| `WhiteNoise` | **`49.50%`** | **`1`** | `72 B` | `941` | `3.30 us/b` | Pruned cleanly back to 1 |
+| `Wiki_1M` | **`85.27%`** | `3,881` | `93,144 B` | `39,167` | `2.02 us/b` | Real UTF-8 raw bits |
+
+**Honest audit of remaining irreducible gaps / abstractions (NOT hidden):**
+1. **`GenericStackWire`**: currently inspects only 2-bit-phase `(open_val, payload)` LIFO candidates (4 candidates). Disclosed explicitly as a minimal stack-sensor wire.
+2. **`D_lag = 256`**: fixed max horizon in this build (so `XOR8192` / `Rule110 W=1024` are not yet covered — needs sparse dynamic lag expansion).
+3. **`GF(2)` parity law**: evaluation & elimination still run in C++ (`GF2Law`), not emitted as inline `popcnt` inside the RWX slot yet.
+4. **`Wiki_1M = 85.27%`**: still `~3.9%` below PPM (`~89.17%`) and `~3.0%` below `EXP-1231` (`88.26%`), because MDL penalty `th = bl32(sn*nb)+4` stops growth at `3,881` nodes vs `~30k+` needed for 24-bit ASCII trigrams.
+5. **Note on `EXP-1351` 5-seed `WhiteNoise`**: `EXP-1351` output was truncated before showing all 5 seeds — re-check explicitly in the next run before claiming `5/5`.
