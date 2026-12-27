@@ -224,3 +224,42 @@ Testing unmodified `Karyon-4.3` (`EXP-1390`) on completely unseen streams reveal
 1. Moving **induction itself** into emitted x86-64 RWX bytes (currently inference is in RWX, induction is in C++20).
 2. **Wrap-tolerant sparse GF(2)** for prime-width 2D linear automata (`Grid2D_Lin_17x17`) and noisy LFSRs.
 3. Fixing `ELF_500k` section-transition shock resets (`sh=6`).
+
+---
+
+## 2026-12-26 — EXP-1400..1403: Karyon-5.0 (Zero-Prior Sparse GF(2) ISD → x86-64 RWX JIT + Unified Single-Mmap Self-Modifying Updater)
+
+### Three Architectural Advances
+1. **Zero-prior Sparse GF(2) Information Set Decoding (`k=1..4`, Prange/Stern meet-in-the-middle)** inside `LeafXOR`:
+   - Discovers sparse linear recurrences with wrap/edge errors purely from recent-4096-bit sampling (`P_false < 5×10⁻²⁰` via independent 512-bit verification, `ok2 >= 358/512`).
+   - Compiles discovered taps **directly to native x86-64 machine bytes** inside `KaryonRWXArena` (`xor al, [rdi - L]`; `and eax, 1; ret`).
+   - Standalone `EXP-1400..1401`: solved `Grid2D_Lin_15x15` (`[225,226,240]`, `11.8 ms`), `Grid3D_Lin_6x6x6` (`[216,217,222,252]`, `81.03%`, `57.7 ms`), with `0/5` WhiteNoise and `0/1` Wiki false positives.
+2. **2-window shock confirmation (`g_bad_streak >= 2` consecutive 512-bit windows ≥ 235/512 err)**:
+   - Lifts continuous 8-regime switch `Wiki_100k` from `80.78%` → **`84.43%`** (`+3.65%`!).
+3. **Unified single-mmap self-modifying RWX leaf updater (`EXP-1402b`)**:
+   - Code bytes and `RWXNodeData[]` share **one contiguous `mmap(PROT_READ|WRITE|EXEC)` + `PROT_NONE` guard page**; RWX machine code modifies its own `MOV EAX, imm32` prediction bytes in-place without returning to C++:
+     - `NOT1`: **`100.0000%`**, **`7.09 ns/bit` (`141.0 Mbit/s`)**
+     - `Period7` (depth-8, 511 nodes): **`100.0000%`**, **`11.20 ns/bit` (`89.3 Mbit/s`)**
+     - `Wiki_1M` (depth-12, 8191 nodes): **`83.30%`**, **`59.03 ns/bit` (`16.9 Mbit/s`)**
+
+### Verified Telemetry (`EXP-1403` — 40 Stationary Domains + 8-Regime Switch)
+- **NEW 2D/3D Toroidal Linear Automata (zero 2D/3D/W priors)**:
+  - `Grid2D_Lin_15x15`: `51.32%` → **`93.57%`** (`nd=1, isd=1, 0.87 µs/b`)
+  - `Grid2D_Lin_16x16`: **`93.90%`** (`nd=1, isd=1, 0.78 µs/b`) — *(note: `EXP-1399` hit `100.00%` via exact `P=8/H=512` period-16 relation; ISD locks onto the simpler 3-tap law first)*
+  - `Grid2D_Lin_17x17`: `50.05%` → **`94.45%`** (`nd=1, isd=1, 1.07 µs/b`, **`+44.40%`!**)
+  - `Grid2D_Lin_19x19`: **`94.85%`** (`nd=1, isd=1, 4.23 µs/b`)
+  - `Grid3D_Lin_6x6x6`: **`100.00%`** (`nd=3, L=1296, 0.73 µs/b`, exact 6-frame periodicity!)
+- **All previously solved domains intact**:
+  - `NOT1/Period5/Period7/LFSR24/LFSR31`: **`100.00%`**
+  - `XOR150/300/60_P3/73_P5/1024`: all 5/5 **`tgt=100.00%`**
+  - `Rule30/45/54/90/110/150/184_W128` + `Rule30/110_W1024` + `Rule110_W16`: **`99.21%–100.00%`** (`Rule150_W128`: `isd=1, 1.06 µs/b`!)
+  - `Wiki_1M=87.27%`, `Web_1M=89.26%`, `CppSrc_295k=83.32%`, `ELF_500k=81.09%`
+  - `StickyDyck12=71.83%`, `Dyck2=76.56%/74.99%`, `Dyck3bit=79.83%/79.84%`
+  - **`WhiteNoise (5/5 seeds)`**: **ALL 5/5 `nd=1, sh=0, L=-1, x(0,isd=0), sp(0,0,w=0)`** (`13.4 µs/b`)
+- **8-Regime Non-Stationary Switch (single living organism)**:
+  - `NOT1=100.00%` → `LFSR24=100.00%` (`all=95.08%, isd=1`) → `Rule30_W128=99.44%` → `Dyck2_d8=76.87%` → **`Wiki_100k=84.43%`** (`+3.65%`!) → `Rule150_W128=99.22%` → `Period7=100.00%` → `WhiteNoise=49.49%` (`nd=1, x(0,isd=0), sp(0,0,w=0)`)
+
+### Honest Open Gaps (`EXP-1404+`)
+1. `NoisyLFSR24` (3%/5% output bit-flip noise) sits near `50%` ceiling under fixed-lag XOR (5 taps corrupted by output flips).
+2. `ELF_500k` section boundaries (`81.09%`, `sh=10` — `pure_n=4` / shock reset still triggers across `.text/.rodata/.data`).
+3. Full in-RWX induction (Wald `dg/dn`, `chi^2` split search, and Gaussian elimination inside the same single `mmap(RWX)` arena).
