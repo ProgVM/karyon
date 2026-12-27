@@ -263,3 +263,50 @@ Testing unmodified `Karyon-4.3` (`EXP-1390`) on completely unseen streams reveal
 1. `NoisyLFSR24` (3%/5% output bit-flip noise) sits near `50%` ceiling under fixed-lag XOR (5 taps corrupted by output flips).
 2. `ELF_500k` section boundaries (`81.09%`, `sh=10` — `pure_n=4` / shock reset still triggers across `.text/.rodata/.data`).
 3. Full in-RWX induction (Wald `dg/dn`, `chi^2` split search, and Gaussian elimination inside the same single `mmap(RWX)` arena).
+
+---
+
+## 2026-12-27 — EXP-1404..1411: Karyon-5.2 (Unified Single-Mmap RWX + Emitted AVX2-i16 + Emergent GCD Framing + Exact NoisyLFSR Bayes Ceilings)
+
+### Key Empirical Discoveries & Correction to EXP-1403
+1. **Correction — `NoisyLFSR24/31` were already solved to their exact single-step Bayes ceilings!**
+   - In `EXP-1403`, `NoisyLFSR*` were omitted from `main()`, and a note claimed ~`50%`.
+   - Direct measurement in `EXP-1404..1411` proves Sparse GF(2) ISD (`k=1..4`) discovers exact weight-4/2 polynomial multiples (e.g. `[25,100,123,295]`, `[34,44,46,48]`, `[28,31]` — verified `100.00%` on noise-free LFSR24!) hitting theoretical ceilings `0.5 + 0.5*(1-2p)^(k+1)`:
+     - `NoisyLFSR24_3p`: **`86.55%`** (ceiling `86.70%`, `0.90 µs/b`, `nd=1, isd=1`)
+     - `NoisyLFSR24_5p`: **`79.43%`** (ceiling `79.52%`, `0.90 µs/b`, `nd=1, isd=1`)
+     - `NoisyLFSR31_5p`: **`86.59%`** (ceiling `86.45%`, `0.87 µs/b`, `nd=1, isd=1`)
+2. **Emergent GCD Harmonic Reduction (zero hardcoded framing constant!)**:
+   - Inspecting root `chi^2` top-6 lags (`EXP-1409b`) showed that on text/code streams, all top-6 lags were harmonics of the true framing period (`Wiki: {48,24,16,72,32,8}`, `Web: {56,48,112,64,16,32}`, `CppSrc: {152,144,64,88,8,80}`).
+   - Adding pure number-theoretic GCD reduction over `>= 3` strong lags (`raw_z >= max(K/2, raw_max/4)`) automatically discovers:
+     - **`rootL = 8`** on `Wiki_1M`, `Web_1M`, `CppSrc_295k`
+     - **`rootL = 7`** on `Wiki_7bit_ASCII` (`84.76%`)
+     - **`rootL = 10`** on `Wiki_10bit_UART` (`88.72%`)
+     - **`rootL = 5 / 7`** on `Period5 / Period7` (`100.00%`)
+3. **Unified Single-Mmap RWX Arena + Emitted AVX2 `int16` Correlation Kernel**:
+   - Code bytes (`gf2_popcnt_rwx`, `sparse_xor_rwx`, `avx2_corr_i16_rwx`, self-modifying tree slots) and `RWXNodeMeta[1M]` share **one contiguous `mmap(PROT_READ|WRITE|EXEC)` + `PROT_NONE` guard page**.
+   - Emitted AVX2-i16 (`vpmovzxbw` + `vpaddw`/`vpsubw`, 16 lags/YMM, zero multiplies): **`1.82×` faster** at `L=64`, **`2.45×` faster** at `L=256` (`diffs = 0/256` vs scalar).
+   - Exponential backoff on failed ISD probes (`32k → 64k → 128k → 256k`): `WhiteNoise` improved from `13.4 µs/b` → **`8.38 µs/b`**.
+
+### Verified Telemetry (`EXP-1411` — 45 Stationary Domains + 8-Regime Switch)
+- **Real-world & arbitrary-framed streams**:
+  - `Wiki_1M`: `87.27%` → **`88.18%`** (`rootL=8`, gap to PureSuffix `89.04%` = **`-0.86%`**, `2.09 µs/b`, `nd=118,293`)
+  - `Web_1M`: `89.26%` → **`90.72%`** (`rootL=8`, gap to PureSuffix `91.50%` = **`-0.78%`**, `1.96 µs/b`, `nd=101,473`)
+  - `CppSrc_295k`: `83.32%` → **`85.92%`** (`rootL=8`, `1.42 µs/b`, `nd=31,945`)
+  - `Wiki_7bit_ASCII`: **`84.76%`** (`emergent rootL=7`, `1.57 µs/b`)
+  - `Wiki_10bit_UART`: **`88.72%`** (`emergent rootL=10`, `1.56 µs/b`)
+  - `ELF_500k` (`/tmp/exp1411`): **`74.96%`** (honest regression vs PureSuffix `83.44%`, `sh=5` across binary sections, ending on `rootL=120`)
+- **All previously solved domains intact**:
+  - `NOT1 / Period5 / Period7 / LFSR24 / LFSR31`: **`100.00%`**
+  - `NoisyLFSR24_3p / 5p`, `NoisyLFSR31_5p`: **`86.55% / 79.43% / 86.59%`** (exact Bayes ceilings!)
+  - `XOR 5/5`: **`tgt = 100.00%`**
+  - `Grid2D_Lin_15/16/17/19`: **`93.57 / 93.90 / 94.45 / 94.85%`** (`isd=1`); `Grid3D_Lin_6x6x6`: **`100.00%`** (`L=1296`)
+  - `StickyDyck12=71.83%`, `Dyck2=76.56/74.99%`, `Dyck3bit=79.83/79.84%`
+  - `Rule30..184_W128`, `Rule30/110_W1024`, `Rule110_W16`: **`99.21%–100.00%`** (`Rule30_W16=96.12%`)
+  - **`WhiteNoise (5/5 seeds)`**: **ALL 5/5 `nd=1, sh=0, L=-1, x(0,isd=0), sp(0,0,w=0)`** (`8.26–8.98 µs/b`)
+- **8-Regime Non-Stationary Switch**:
+  - `NOT1=100.00%` → `LFSR24=100.00%` → `Rule30_W128=99.44%` → `Dyck2_d8=76.87%` → **`Wiki_100k=84.60%`** → `Rule150_W128=99.22%` → `Period7=100.00%` → `WhiteNoise=49.49%` (`nd=1, x(0,isd=0), sp(0,0,w=0)`)
+
+### Honest Open Frontier (`EXP-1412+`)
+1. `ELF_500k` (`74.96%` vs `83.44%` PureSuffix): binary section transitions cause `sh=5` root wipes and land on harmonic `rootL=120`.
+2. `Rule30_W16` (`96.12%`) and `Grid2D_Lin_16x16` (`93.90%` ISD vs `100.00%` periodic GF(2) at `P=8, H=512`).
+3. Moving `chi^2` split scan, Wald path updates, and GF(2) induction directly into the single RWX mmap (zero C++ induction loop).
