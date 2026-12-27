@@ -397,3 +397,43 @@ Scanning the organism's **own residual error timestamps** `err_pos[i] % P` acros
 1. Moving `chi^2` split scan and Gaussian elimination into the single RWX mmap (zero C++ induction loop).
 2. Closing the last corner `(0,0)` cell on `Grid2D_Lin_15..19` (`0.12%..0.19%`) and `r=15` on `Rule30_W16` (`1.89%`).
 3. Closing the remaining gap on `ELF_500k` (`76.28%` vs `PureSuffix 78.70%`).
+
+---
+
+## 2026-12-27 — EXP-1417: Karyon-5.5 (6 Native x86-64/AVX2 Kernels in ONE RWX Arena + Real-World +1.0%–+4.4% Jump!)
+
+### Architectural Advances (1,224 Bytes of Emitted Machine Code in One `mmap(RWX)`)
+Added two more bit-exact x86-64 kernels directly into the single contiguous `mmap(PROT_READ|WRITE|EXEC)` + `PROT_NONE` guard page:
+1. **`rwx_chi2_scan()` (391 bytes)**: Exact 128-bit integer `MUL`/`DIV` $\chi^2$ split scan over `corr_ry`, `corr_e`, `sx` (backward lag walk).
+   - Verified: **`0 / 154,086` diffs**, **`22.80 ns/lag`**.
+   - *(Caught & fixed 1 REX byte: `0x49 0x85 0xC9` → `0x4D 0x85 0xC9` for `test r9, r9`, plus `imul rcx, r10` `0x49` prefix.)*
+2. **`rwx_gf2_elim()` (196 bytes)**: Online GF(2) Gauss-Jordan row elimination over a **flat contiguous pivot buffer** (`H × nw` `uint64_t`s — **zero per-row heap allocations!**).
+   - Verified: **`0 / 2,984` diffs** across `H ∈ {64, 128, 256, 512, 1024}`, **`1.31 µs/row`** at `H=512`.
+   - *(Verified via `objdump`; fixed 1 REX byte: `0x4D 0x01 0xDD` → `0x49 0x01 0xDD` for `add r13, rbx`, and `0x41 0x89 0xC0` → `0x45 0x89 0xC0` for `mov r8d, r8d`.)*
+
+Total emitted kernels in ONE contiguous RWX arena (`1,224B` + self-mod tree + `RWXNodeMeta[1M]`):
+- `hot_step` (379B) · `gf2_popcnt` (38B) · `sparse_xor` (dynamic) · `avx2_corr_i16` (220B) · `chi2_scan` (391B) · `gf2_elim` (196B)
+
+### Verified Telemetry (`EXP-1417` — `cc=16, pure_n=2, fb_floor=2`, 46 Stationary + 8-Switch)
+Eliminating early under-splitting drove universal gains across **every real-world stream** with **zero noise-rejection regression**:
+- **`Wiki_1M`**: `88.18% →` **`89.25%`** (`+1.07%`, `2.16 µs/b`, `L=8`)
+- **`Web_1M`**: `90.72% →` **`91.63%`** (`+0.91%`, `3.57 µs/b`, `L=8`)
+- **`CppSrc_295k`**: `85.92% →` **`87.91%`** (`+1.99%`, `1.61 µs/b`, `L=8`)
+- **`ELF_500k`** (`/tmp/exp1417`): `76.28% →` **`80.68%`** (`+4.40%`!, vs `PureSuffix(32)=82.20%` with `2.7M` nodes — Karyon uses **`109k` nodes, `25×` smaller!**)
+- **`Wiki_7bit_ASCII`**: `84.76% →` **`85.94%`** (`+1.18%`, `L=7`)
+- **`Wiki_10bit_UART`**: `88.72% →` **`90.14%`** (`+1.42%`, `L=10`)
+- **`8-switch Wiki_100k`**: `84.60% →` **`86.37%`** (`+1.77%`)
+- **`Rule54_W128`**: `99.72% →` **`99.79%`** (`ph(128,0)`)
+- **All deterministic & periodic-boundary domains intact**:
+  - `NOT1 / Period5 / Period7 / LFSR24 / LFSR31 / Grid3D_Lin_6x6x6 / Rule90_W128 / Rule110_W16 / Rule150_W128`: **`100.00%`**
+  - `XOR 5/5`: **`tgt = 100.00%`**
+  - `Grid2D_Lin_15/16/17/19`: **`99.88 / 99.81 / 99.82 / 99.86%`** *(100% of remaining 28..46 errors verified at corner `(0,0)`!)*
+  - `Rule30_W128=99.90%`, `Rule184_W128=99.97%`, `Rule110_W128=99.88%`, `Rule45_W128=99.61%`, `Rule30_W16=98.11%`
+  - `Rule30_W1024=99.94%`, `Rule110_W1024=99.97%`
+  - `NoisyLFSR24_3p/5p`, `NoisyLFSR31_5p`: **`86.55% / 79.43% / 86.59%`** | `Bernoulli_10p`: **`90.05%`**
+  - **`WhiteNoise (5/5 seeds)`**: **ALL 5/5 `nd=1, sh=0, L=-1, x(0,0), ph(0,0)`** (`7.90–8.49 µs/b`, faster!)
+
+### Diagnostics Logged & Honest Open Frontier (`EXP-1418+`)
+- Confirmed `Grid2D_Lin_15..19` remaining `0.12%..0.19%` errors are **100.0% at corner `(0,0)`** (`28/28`, `46/46`, `43/43`, `34/34`), and a 3-level residual cascade already reduces `Grid2D_15x15_250k` to **`99.930%`** (`35/50,000`).
+- Confirmed `Rule30_W16` (`98.11%`) errors are dominated by `r=15` (`48`) + interior pollution (`103`), and excluding `l1`-handled phases from base-tree training cuts base nodes `1,909 → 693` (`2.75×` smaller).
+- Minor trade-off noted: `cc=16` slightly dipped `Rule45_W128` (`99.92% → 99.61%`) and `Rule110_W128` (`99.95% → 99.88%`).
