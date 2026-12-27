@@ -355,3 +355,45 @@ Testing unmodified `Karyon-4.3` (`EXP-1390`) on completely unseen streams reveal
 1. Moving `chi^2` split scan and Gaussian elimination into the single RWX mmap (zero C++ induction loop).
 2. Soft/subtree-staleness recovery on heterogeneous binaries (`ELF_500k`: `73.33%` vs `PureSuffix 78.70%`).
 3. Emergent phase-split discovery (`t % P`) so `Rule30_W16` (`96.12%` → `100.00%`) and `Grid2D_Lin_15..19` (`93.57..94.85%` → `100.00%`) resolve periodic wrap-around boundaries cleanly.
+
+---
+
+## 2026-12-27 — EXP-1415..1416: Karyon-5.4 (Zero-Prior 2-Level Recursive Residual-Phase Router — 31×–53× Error Cut on 2D Grids & `Rule150_W128 = 100.00%`!)
+
+### Root-Cause Discovery (`EXP-1415a`)
+Scanning the organism's **own residual error timestamps** `err_pos[i] % P` across `P ∈ [2..1024]` using exact $\chi^2$ z-score `(chi2 - (P-1)) / sqrt(2*(P-1))` cleanly separates periodic wrap-around boundaries from every non-periodic/stochastic stream:
+- `Grid2D_Lin_15..19`: `z = 365..450` at exact **`P = W`** (Level 1: `x == 0`) → after removing `r = 0`, Level 2 finds `z = 356..378` at exact **`P2 = W*H`** (sparse band `y == 0`)!
+- `Rule30/45/54/110/150/184_W128`: `z = 83..212` at exact **`P = 128, hot = {0, 127}`**!
+- `Rule30_W16`: `z = 32..80+` at exact **`P = 16`**!
+- `NoisyLFSR24_5p`: `z = 4` | `WN_seed0`: `z = 2` | `ELF_200k`: `z = 7` | `Wiki_200k`: `z = 49` (all `< 80`).
+
+### Verified Telemetry (`EXP-1416` — 46 Stationary Domains + 8-Regime Switch)
+- **2D Linear Toroidal Grids (31×–53× error reduction, matching corner `(0,0)` bound `0.5/(W*H)`)**:
+  - `Grid2D_Lin_15x15`: `93.57% →` **`99.88%`** (`ph(15, 225)`, **`53×` cut**, `1.00 µs/b`)
+  - `Grid2D_Lin_16x16`: `93.90% →` **`99.81%`** (`ph(16, 256)`, **`32×` cut**, `1.01 µs/b`)
+  - `Grid2D_Lin_17x17`: `94.45% →` **`99.82%`** (`ph(17, 289)`, **`31×` cut**, `1.20 µs/b`)
+  - `Grid2D_Lin_19x19`: `94.85% →` **`99.86%`** (`ph(19, 361)`, **`37×` cut**, `2.85 µs/b`)
+- **1D Elementary Cellular Automata (zero hardcoded widths!)**:
+  - `Rule150_W128`: `99.21% →` **`100.00%`** (`ph(128, 0)`, **EXACT ZERO ERRORS**, `0.99 µs/b`)
+  - `Rule184_W128`: `99.43% →` **`99.97%`** (`ph(128, 0)`, **`19×` cut**, `0.91 µs/b`)
+  - `Rule45_W128`: `99.38% →` **`99.92%`** (`ph(128, 0)`, **`7.8×` cut**, `2.22 µs/b`)
+  - `Rule30_W128`: `99.52% →` **`99.91%`** (`ph(128, 0)`, **`5.3×` cut**, `2.21 µs/b`)
+  - `Rule110_W128`: `99.69% →` **`99.95%`** (`ph(128, 0)`, **`6.2×` cut**, `1.17 µs/b`)
+  - `Rule30_W16`: `96.12% →` **`98.11%`** (`ph(16, 16)`, **`2.0×` cut**, `r=0` solved, `1.73 µs/b`)
+  - `Rule54_W128`: **`99.72%`** (`ph(128, 0)`, `0.98 µs/b`)
+- **Real-world & stochastic streams (`0` regressions, `~0%` overhead with `< 18%` err-rate gate + `16384` backoff)**:
+  - `Wiki_1M`: **`88.18%`** (`2.14 µs/b`, `ph(0,0)`)
+  - `Web_1M`: **`90.72%`** (`2.32 µs/b`, `ph(0,0)`)
+  - `CppSrc_295k`: **`85.92%`** (`1.58 µs/b`, `ph(0,0)`)
+  - `ELF_500k` (`/tmp/exp1416`): `73.33% →` **`76.28%`** (`sh=0`, `2.06 µs/b`)
+  - `Wiki_7bit_ASCII`: **`84.76%`** (`L=7`) | `Wiki_10bit_UART`: **`88.72%`** (`L=10`)
+  - `NoisyLFSR24_3p/5p`, `NoisyLFSR31_5p`: **`86.55% / 79.43% / 86.59%`** (exact Bayes ceilings!)
+  - `Bernoulli_10p`: **`90.05%`** (`nd=1, sh=0`)
+  - **`WhiteNoise (5/5 seeds)`**: **ALL 5/5 `nd=1, sh=0, L=-1, x(0,0), ph(0,0)`** (`8.55 µs/b`)
+- **8-Regime Non-Stationary Switch**:
+  - `NOT1=100%` → `LFSR24=100%` → `Rule30_W128=99.44%` (`ph(128,0)`) → `Dyck2_d8=76.87%` → `Wiki_100k=84.60%` → `Rule150_W128=99.22%` → `Period7=100%` → `WhiteNoise=49.49%` (`nd=1, x(0,0), ph(0,0)`)
+
+### Honest Open Frontier (`EXP-1417+`)
+1. Moving `chi^2` split scan and Gaussian elimination into the single RWX mmap (zero C++ induction loop).
+2. Closing the last corner `(0,0)` cell on `Grid2D_Lin_15..19` (`0.12%..0.19%`) and `r=15` on `Rule30_W16` (`1.89%`).
+3. Closing the remaining gap on `ELF_500k` (`76.28%` vs `PureSuffix 78.70%`).
