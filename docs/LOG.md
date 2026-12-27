@@ -437,3 +437,44 @@ Eliminating early under-splitting drove universal gains across **every real-worl
 - Confirmed `Grid2D_Lin_15..19` remaining `0.12%..0.19%` errors are **100.0% at corner `(0,0)`** (`28/28`, `46/46`, `43/43`, `34/34`), and a 3-level residual cascade already reduces `Grid2D_15x15_250k` to **`99.930%`** (`35/50,000`).
 - Confirmed `Rule30_W16` (`98.11%`) errors are dominated by `r=15` (`48`) + interior pollution (`103`), and excluding `l1`-handled phases from base-tree training cuts base nodes `1,909 → 693` (`2.75×` smaller).
 - Minor trade-off noted: `cc=16` slightly dipped `Rule45_W128` (`99.92% → 99.61%`) and `Rule110_W128` (`99.95% → 99.88%`).
+
+---
+
+## 2026-12-27 — EXP-1418: Karyon-5.6 (7 Native x86-64/AVX2 Kernels + RWX Scratch + L3 Residual Cascade + Base-Tree Isolation!)
+
+### Architectural Advances (`1,562` Bytes of Emitted Machine Code + `64KB` Scratch in ONE `mmap(RWX)`)
+1. **`rwx_phase_hist()` (338 bytes, 7th emitted kernel)**: Pure 128-bit integer $z^2(P) = \frac{(P S_2 - n^2 - n(P-1))^2}{2 n^2 (P-1)}$ phase period discovery (**zero floating-point!**) with automatic fast 32-bit `div` (`< 2^{32}`) and 64-bit fallback.
+   - Verified: **`0 / 500` bit-exact diffs** (incl. `>32-bit` streams), **`2.06 ms`** for `512×1024` (`2.8×` faster than 64-bit `div`).
+2. **Working buffers moved inside `UnifiedRWXArena`** (`SCRATCH_OFF` + `64KB` before `PROT_NONE` guard page): `chi2_scratch` and `phist_cnt` are no longer heap/stack allocated.
+3. **`ThreeLevelPhaseRouter` (`L1 → L2 → L3`)**: `L3` observes residual errors of winning `L1`/`L2` experts (closes `(0,0)` corner of `Grid2D_Lin_15..19`).
+4. **Base-Tree Isolation & Warmup-Debt Clearing**:
+   - `skip_base_on_phase`: active `L1`/`L2` boundary phases do not mutate/corrupt the base tree.
+   - `ros`: clear negative warmup `dg/dn` inside `PhaseExpert` strictly upon split or verified XOR lock.
+   - `reset_base_on_bloat`: once per regime, when `L1` wins, `L2` is OK, and `node_count > 256`, clean-rebuild the base tree with `grace_ticks = 4096`.
+5. **Default `cc=32, pure_n=1, fb_floor=2`**: universal real-world gain with **5/5 `WhiteNoise` still `nd=1`**.
+
+Total emitted kernels in ONE contiguous `mmap(RWX)` (`1,562B` + self-mod tree + `RWXNodeMeta[1M]` + `64KB` scratch):
+- `hot_step` (379B) · `gf2_popcnt` (38B) · `sparse_xor` (dynamic) · `avx2_corr_i16` (220B) · `chi2_scan` (391B) · `gf2_elim` (196B) · `phase_hist` (338B)
+
+### Verified Telemetry (`EXP-1418` — 46 Stationary + 8-Switch)
+- **Real-world streams (universal jump + `1.65×` faster `Web_1M`!)**:
+  - **`Wiki_1M`**: `89.25% →` **`89.56%`** (`+0.31%`, `2.18 µs/b`, `nd=144,871`)
+  - **`Web_1M`**: `91.63% →` **`91.84%`** (`+0.21%`, **`3.57 → 2.16 µs/b`, `1.65×` faster!**)
+  - **`CppSrc_295k`**: `87.91% →` **`89.45%`** (`+1.54%`!, `1.50 µs/b`, `nd=37,839`)
+  - **`ELF_500k`**: `80.68% →` **`81.72%`** (`+1.04%`, `2.72 µs/b`, `nd=110,471` — only **`0.48%`** from `PureSuffix(32)=82.20%` with `25×` fewer nodes!)
+  - **`Wiki_7bit_ASCII`**: `85.94% →` **`87.25%`** (`+1.31%`)
+  - **`Wiki_10bit_UART`**: `90.14% →` **`90.79%`** (`+0.65%`)
+- **ECA & Grid2D (multiple new `100.00%` milestones!)**:
+  - **`Rule30_W16`**: `98.11% →` **`99.76%`** (`+1.65%`!, **`nd: 2,495 → 83`, `30×` smaller!**)
+  - **`Rule110_W128`**: `99.88% →` **`100.00%`** (`nd=37`)
+  - **`Rule184_W128`**: `99.97% →` **`100.00%`** (`nd=137`)
+  - **`Rule45_W128`**: `99.61% →` **`99.83%`** (`nd=23`)
+  - **`Rule30_W128`**: **`99.91%`** (`nd=13`), **`Rule54_W128`**: **`99.78%`** (`nd=73`)
+  - **`Grid2D_Lin_15/16/17/19`**: `99.88/99.81/99.82/99.86% →` **`99.93/99.97/100.00/99.86%`** (`ph(..., ..., P3)`)
+- **All deterministic, XOR 5/5, noisy & Dyck intact**:
+  - `NOT1 / Period5 / Period7 / LFSR24 / LFSR31 / Grid3D_Lin_6x6x6 / Rule90_W128 / Rule110_W16 / Rule150_W128`: **`100.00%`**
+  - `XOR 5/5`: **`tgt = 100.00%`**
+  - `NoisyLFSR24_3p/5p, NoisyLFSR31_5p`: **`86.55% / 79.43% / 86.59%`** | `Bernoulli_10p`: **`90.05%`**
+  - **`WhiteNoise (5/5 seeds)`**: **ALL 5/5 `nd=1, sh=0, L=-1, x(0,0), ph(0,0,0)`** (`7.77–7.95 µs/b`)
+- **8-Switch**:
+  - `NOT1=100%`, `LFSR24=100%`, `Rule30_W128=99.44%`, `Dyck2_d8=76.87%` (`+1.88%`), `Wiki_100k=86.95%` (`+0.58%`), `Rule150_W128=99.13%` *(minor honest dip vs `100.00%`)*, `Period7=100%`, `WhiteNoise=49.42% (nd=1)`.
