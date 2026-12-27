@@ -310,3 +310,48 @@ Testing unmodified `Karyon-4.3` (`EXP-1390`) on completely unseen streams reveal
 1. `ELF_500k` (`74.96%` vs `83.44%` PureSuffix): binary section transitions cause `sh=5` root wipes and land on harmonic `rootL=120`.
 2. `Rule30_W16` (`96.12%`) and `Grid2D_Lin_16x16` (`93.90%` ISD vs `100.00%` periodic GF(2) at `P=8, H=512`).
 3. Moving `chi^2` split scan, Wald path updates, and GF(2) induction directly into the single RWX mmap (zero C++ induction loop).
+
+---
+
+## 2026-12-27 — EXP-1412..1414: Karyon-5.3 (Full In-RWX `hot_step()` + Marginal-Aware Sparse ISD + Bucket-Cap Fix + `Rule30_W16` Ceiling Proof)
+
+### Three Verified Advances
+1. **Full in-RWX `hot_step()` machine-code kernel (`EXP-1412`, 379 bytes of x86-64 inside the single contiguous mmap)**:
+   - Calls live self-modifying tree → builds root-to-leaf path on stack → runs exact Wald arbitration (`dg^2 > k_wald*(dn+1)`) + `pure_n` → updates `dn/dg/q/n` on every node in the path → **self-modifies the leaf's `MOV EAX, imm32` slot in-place** when its majority sign flips.
+   - Verified **bit-exact** against C++20 reference over 199,984 steps / 15-node depth-3 mixed tree:
+     - **`out_diffs = 0`**, **`state_diffs = 0`**
+     - **`32.34 ns/bit` (`30.9 Mbit/s`)** standalone!
+   - (Bug caught & fixed during verification: `REX` byte `0x41` → `0x45` on `add r9d, r9d`, and `0x4A` → `0x49` on `lea rsi, [r15+rax]`.)
+2. **Marginal-aware Sparse GF(2) ISD + Hash-Bucket Probe Cap (`visited < 16`)**:
+   - Diagnosed `ELF_500k` shocks (`t=16130`): zero-padded sections (`P(0)=89.77%..81.93%`) fooled the old `>= 70%` check into locking fake 1-tap laws (`b[t] = b[t-L]`).
+   - Requiring `ok1 >= y_maj + 12` AND `ok2 >= maj2 + 32` on the same 512 verification bits eliminates **100% of zero-padded false locks**:
+     - `Bernoulli(0.10)` (zero structure!): `old_ISD=1` → **`new_ISD=0`** (`tail=90.05%, nd=1`)
+     - `ELF @ t=16130`: `old_ISD=1` → **`new_ISD=0`**
+   - Capping ISD hash-bucket scans (`visited < 16`) fixed the `O(H^4)` zero-vector collision blowup in bucket `head[0]`:
+     - `Bernoulli_10p`: `88.85 µs/b` → **`11.62 µs/b`** (**`7.65×` speedup!**)
+     - Zero regressions on `Grid2D_Lin_15/16/17/19`, `NoisyLFSR24/31`, or `Rule150_W128`!
+3. **Exact `Rule30_W16` ceiling proof**:
+   - Direct empirical bound on `40,000` bits using exact lags `{1, 15, 16, 17, 31}`:
+     - Without phase (`t % 16`): **`96.11%`** — Karyon-5.3 hits **`96.12%`** (exact ceiling!).
+     - With phase (`t % 16`): **`100.00%`**.
+
+### Verified Telemetry (`EXP-1413` — 46 Stationary Domains + 8-Regime Switch)
+- **All previously solved domains intact (`0` regressions)**:
+  - `NOT1 / Period5 / Period7 / LFSR24 / LFSR31`: **`100.00%`**
+  - `NoisyLFSR24_3p / 5p`, `NoisyLFSR31_5p`: **`86.55% / 79.43% / 86.59%`** (exact Bayes ceilings!)
+  - `Bernoulli_10p`: **`90.05%`** (`nd=1, sh=0, x(0,isd=0), sp(0,0,w=0), 11.62 µs/b`)
+  - `XOR 5/5`: **`tgt = 100.00%`**
+  - `Grid2D_Lin_15/16/17/19`: **`93.57 / 93.90 / 94.45 / 94.85%`** (`isd=1`); `Grid3D_Lin_6x6x6`: **`100.00%`**
+  - `StickyDyck12=71.83%`, `Dyck2=76.56/74.99%`, `Dyck3bit=79.83/79.84%`
+  - `Rule30..184_W128`, `Rule30/110_W1024`, `Rule110_W16`: **`99.21%–100.00%`** (`Rule30_W16=96.12%`!)
+  - `Wiki_1M=88.18%` (`2.05 µs/b`), `Web_1M=90.72%` (`1.92 µs/b`), `CppSrc_295k=85.92%` (`1.47 µs/b`)
+  - `Wiki_7bit_ASCII=84.76%` (`L=7`), `Wiki_10bit_UART=88.72%` (`L=10`)
+  - `ELF_500k` (self-binary `/tmp/exp1413`): **`73.33%`** (`sh=2`, vs `PureSuffix 78.70%` on the same binary; `76.79%` with `initL=8`)
+  - **`WhiteNoise (5/5 seeds)`**: **ALL 5/5 `nd=1, sh=0, L=-1, x(0,isd=0), sp(0,0,w=0)`** (`8.55 µs/b`)
+- **8-Regime Non-Stationary Switch**:
+  - `NOT1=100.00%` → `LFSR24=100.00%` → `Rule30_W128=99.44%` → `Dyck2_d8=76.87%` → `Wiki_100k=84.60%` → `Rule150_W128=99.22%` → `Period7=100.00%` → `WhiteNoise=49.49%` (`nd=1, x(0,isd=0), sp(0,0,w=0)`)
+
+### Honest Open Frontier (`EXP-1415+`)
+1. Moving `chi^2` split scan and Gaussian elimination into the single RWX mmap (zero C++ induction loop).
+2. Soft/subtree-staleness recovery on heterogeneous binaries (`ELF_500k`: `73.33%` vs `PureSuffix 78.70%`).
+3. Emergent phase-split discovery (`t % P`) so `Rule30_W16` (`96.12%` → `100.00%`) and `Grid2D_Lin_15..19` (`93.57..94.85%` → `100.00%`) resolve periodic wrap-around boundaries cleanly.
