@@ -184,3 +184,43 @@ In `EXP-1384`, three real flaws were caught during diagnostics:
   6. `Rule150_W128` → `tail = 99.22%` (`sh+=1, nd=1, xor=1`)
   7. `Period7` → `tail = 100.00%` (`sh+=1, nd=3, L=7`)
   8. `WhiteNoise` → `tail = 49.45%` (**`sh+=1, nd=1, cm=1, xor=0, sp(0,0,w=0)`**)
+
+---
+
+## 2026-12-26 — EXP-1391..1399: Karyon-4.9 (Unseen OOD Domains + Pure `ResidualPullTree` Gap Cut 4.5×)
+
+### Unseen Out-of-Distribution Audit (`EXP-1391`) & Root Causes Found
+Testing unmodified `Karyon-4.3` (`EXP-1390`) on completely unseen streams revealed 3 concrete bottlenecks:
+1. **`Wiki_1M` (`81.08%`), `Web_1M` (`83.19%`), `CppSrc_295k` (`76.27%`), `ELF_500k` (`79.26%`)** lagged a pure binary suffix tree (`sa=2`: `89.04%`, `91.50%`, `90.15%`, `84.88%`) because `fb_wait=128` + `k_wald=12` starved rare exact contexts (`n=4..15`) inside `ResidualPullTree`.
+2. **`Grid2D_Lin_16x16` (`49.06%`)** failed because a spurious root split at `t=24,064` (`L=76`) called `do_split(0, 76)`, deleting `nodes[0].xor_law` right before the shock reset at `t=24,577` wiped everything back to `(P=1, H=64)`.
+3. **Honest negative finding — `Grid2D_Lin_17x17` (`50.05%`)**: prime width `W=17` has **0/17 clean slices** under `(289, 290, 306)` because top-edge (`y=0`, `49.04%` err) hits all mod-17 residues and left-edge (`x=0`, `49.92%` err) hits `t % 17 == 0` (`5.65%` total wrap errors). Requires wrap-tolerant sparse GF(2).
+
+### Architectural Fixes in Karyon-4.9 (`experiments/exp_1399_karyon49_rwx.cpp`)
+**Zero new classes** (still 3 orthogonal laws + single `KaryonRWXArena`):
+1. **`dormant_xor` preservation**: When `do_split(0, L)` replaces root, an unlocked `xor_law` is parked in `dormant_xor` and restored if that tree crashes on shock reset (while a *locked* XOR failure still wipes it cleanly).
+2. **Complexity-ordered `(P, H)` GF(2) schedule**: Tests `P=1 (H=64..512)` first, then `P=2 (H=64..1024)`, then `P=3, 5, 4, 8, 16`.
+3. **Pure-leaf override (`depth>=1 && n>=4 && |q|==n`) + local-horizon deep stalled refinement (`max_l<=64 && depth>=6 && n>=4 && |q|!=n`)** strictly inside `ResidualPullTree`.
+
+### Verified Telemetry (`EXP-1399` — 36 Stationary Domains + 8-Regime Switch)
+- **Real-world / OOD text & binary**:
+  - `Wiki_1M`: `81.08%` → **`87.27%`** (`+6.19%`, gap to pure suffix cut from `-7.96%` to **`-1.77%`**, `2.41 µs/b`)
+  - `Web_1M`: `83.19%` → **`89.26%`** (`+6.07%`, gap `-2.24%`, `2.32 µs/b`)
+  - `CppSrc_295k`: `76.27%` → **`85.77%`** (`+9.50%`, gap `-4.38%`, `1.68 µs/b`)
+  - `ELF_500k`: `79.26%` → **`81.39%`** (`sh=6` across section transitions, `2.18 µs/b`)
+- **2D Toroidal Linear Automata**:
+  - `Grid2D_Lin_16x16`: `49.06%` → **`100.00%`** (`3/3` seeds, `nd=1, xor=1, P=8, H=512`, frame period 16)
+  - `Grid2D_Lin_17x17`: `50.05%` (honest open gap: prime-`W` edge wrap)
+- **Previously solved domains (zero regressions on wide CA, LFSR, XOR, Dyck, WN)**:
+  - `NOT1 / Period5 / Period7 / LFSR24 / LFSR31`: all **`100.00%`**
+  - `XOR150 / 300 / 60_P3 / 73_P5 / 1024`: all 5/5 **`tgt = 100.00%`**
+  - `StickyDyck12=71.83%`, `Dyck2=76.56%/74.99%`, `Dyck3bit=79.83%/79.84%`
+  - `Rule30_W128=99.52%`, `Rule45_W128=99.38%`, `Rule54_W128=99.73%`, `Rule90_W128=100.00%`, `Rule110_W128=99.69%`, `Rule150_W128=99.21%`, `Rule184_W128=99.43%`, `Rule30_W1024=99.94%`, `Rule110_W1024=99.97%`
+  - `Rule110_W16=100.00%`, `Rule30_W16=96.12%` (slight dip from `98.06%`)
+  - **`WhiteNoise (5/5 seeds)`**: `49.39 / 49.44 / 50.02 / 49.86 / 48.48%` — **ALL 5/5 `nd=1, cm=1, sh=0, L=-1, xor=0, sp(0,0,w=0)`**
+- **8-Regime Non-Stationary Switch (single living organism)**:
+  - `NOT1=100.00%` → `LFSR24=100.00%` → `Rule30_W128=99.44%` → `Dyck2_d8=76.87%` → **`Wiki_100k=80.78%`** (`+5.04%` vs `EXP-1390`!) → **`Rule150_W128=99.22%`** (`all=84.91%`) → `Period7=100.00%` → `WhiteNoise=49.48%` (**`nd=1, cm=1, xor=0, sp(0,0,w=0)`**)
+
+### Honest Open Frontier (`EXP-1400+`)
+1. Moving **induction itself** into emitted x86-64 RWX bytes (currently inference is in RWX, induction is in C++20).
+2. **Wrap-tolerant sparse GF(2)** for prime-width 2D linear automata (`Grid2D_Lin_17x17`) and noisy LFSRs.
+3. Fixing `ELF_500k` section-transition shock resets (`sh=6`).
