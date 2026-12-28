@@ -102,7 +102,7 @@ int main() {
             st[0] |= 1;
             for (size_t t = 0; t < len; t++) {
                 int c = (int)(t % 127); stream[t] = st[c];
-                if (c == 126) { for (int j=0;j<127;j++) ns[j]=(uint8_t)((rules[task]>>((st[(j+126)%127]<<2)|(st[j]<<1)|st[(j+1)&127]))&1); std::memcpy(st,ns,127); }
+                if (c == 126) { for (int j=0;j<127;j++) ns[j]=(uint8_t)((rules[task]>>((st[(j+126)%127]<<2)|(st[j]<<1)|st[(j+1)%127]))&1); std::memcpy(st,ns,127); }
             }
         }
 
