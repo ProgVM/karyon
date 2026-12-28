@@ -1,8 +1,0 @@
-{
-  "exp_id": "EXP-749",
-  "initial_loss": 5.59931,
-  "final_loss": 15.9033,
-  "ppl": 8.06693e+06,
-  "throughput_bytes_per_sec": 57276.9,
-  "verdict": "REJECTED"
-}

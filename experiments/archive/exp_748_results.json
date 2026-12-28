@@ -1,8 +1,0 @@
-{
-  "exp_id": "EXP-748",
-  "initial_loss": 5.87808,
-  "final_loss": 4.69895,
-  "ppl": 109.832,
-  "throughput_bytes_per_sec": 256290,
-  "verdict": "POSITIVE"
-}

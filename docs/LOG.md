@@ -45,7 +45,7 @@ Unvarnished retrospective of what actually worked, what was a disguised crutch, 
 
 ## Honest Audit: First-Principles Pause (`EXP-1333..1347`)
 
-Full thinking notes saved in `docs/KARYON_THINKING_NOTES.md` (no permanent architecture claimed yet).
+Full thinking notes archived to `../karyon-archive/docs/KARYON_THINKING_NOTES.md` (no permanent architecture claimed yet).
 
 ### Drift Caught in `EXP-1333..1344`
 - Despite moving the mutator inside `RWX`, `EXP-1333..1344` still depended on a **host C++ GA (`K=256` arenas)**, an **external Laplace e-process (`Q32 + exp2`)**, **fixed `12B` slot framing**, and a **`mem_off` code/data split** (while fully unguarded `U1` self-write hit `1980/2000` eval faults and killed `5/5` isolated children).
