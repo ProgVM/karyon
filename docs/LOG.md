@@ -697,3 +697,24 @@ Total emitted kernels in ONE contiguous `mmap(RWX)` (`1,562B` + self-mod tree + 
   - Test 2b (`REACTOR_CMD_TEST_OUT_WRITE_SIG`): запись в запечатанный `PROT_READ` `out_bits` валит реактор по `SIGSEGV`, staging `in_bits` остаётся `0x00`;
   - 5 негативных кейсов валидатора отклонены без авто-обнуления; проверка свежести `gen_id`; `ERR` не вызывает откат; survival rollback по `CRC64`/`SIGSEGV` + внешняя дельта; сухая проводка `R/C/N` (32 шага, `fails=0`).
   - **Явная оговорка:** `Test 6` проверяет только проводку и маргинальное распределение на заглушках; анти-суфлёрный вердикт по живому контуру ещё не запускался.
+### Стресс-харнесс живого `R / C / N` (`tests/test_reactor_rcn_stress.cpp`)
+
+- **Опора:** `karyon @ d015aa8`, `include/kcore_v2.h`, `include/reactor_boundary.h`, `docs/REACTOR_CONTRACT.md`, `tests/test_reactor_contract_dry.cpp`. Ядро, заголовки `include/` и `experiments/` не изменялись; новых `exp_*` не добавлялось.
+- **Сборка и прогон:** `g++ -O2 -std=c++20 -Wall -Wextra -Werror -Iinclude tests/test_reactor_rcn_stress.cpp` — **3/3 прогона подряд `OVERALL: PASS`** без предупреждений.
+- **Сценарий (40 шагов `A`–`E` + `F` survival rollback + `G` prefix/tail):**
+  - `A (gen 1..8)`: `LOOSE (<=24)`; `B (gen 9..16)`: сдвиг `LOOSE(<=24)->STRICT(<=6)`; `C (gen 17..24)`: повтор `out_bits` (`0xFF 0x0F ...`, popcount=12) на свежих `gen_id` + инъекция устаревшего `gen_id - 1` на `gen=21`; `D (gen 25..32)`: 4 принудительных `TIMEOUT` (`45ms > 20ms`, без отката и рассинхрона); `E (gen 33..40)`: обратный сдвиг `STRICT(<=6)->LOOSE(<=24)`; `F (gen 41)`: survival rollback по `CRC64`/`SIGSEGV` (`gen=41->42`); `G (gen 42..44)`: отказ грязных `byte 2`, `byte 3`, `tail[1024]` без авто-затирки (`3/3`, `pres=3/3`).
+- **Матрица по режимам (прогон 1 / 3; во 2-м `N` дал `A=7/1/0 | B=1/7/0 | C=6/2/0 | D=2/2/4 | E=6/2/0`, `contrast=0.375`, `gap=0.500`):**
+  - `R`: `steps=40 ok=20 err=16 to=4 fault=0 | iso=OK stale_rej=1 val_fail=0 neg=3/3(pres=3/3) desync=0 surv_rb=OK rep_ok=yes` (`A=8/0/0 | B=2/6/0 | C=0/8/0 | D=2/2/4 | E=8/0/0`).
+  - `C`: `steps=40 ok=36 err=0 to=4 fault=0 | iso=OK stale_rej=1 val_fail=0 neg=3/3(pres=3/3) desync=0 surv_rb=OK rep_ok=yes` (`A=8/0/0 | B=8/0/0 | C=8/0/0 | D=4/0/4 | E=8/0/0`).
+  - `N` (dist-matched i.i.d.): `steps=40 ok=22 err=14 to=4 fault=0 | iso=OK stale_rej=1 val_fail=0 neg=3/3(pres=3/3) desync=0 surv_rb=OK rep_ok=NO` (`A=6/2/0 | B=2/6/0 | C=6/2/0 | D=2/2/4 | E=6/2/0`; `rep_ok=NO` ожидаемо для i.i.d. шума).
+- **Контраст фаз `P(OK|A,E) - P(OK|B,C)` (пороги: `R >= 0.75`, `R - N >= 0.50`):**
+  - Run 1 & 3: `R=0.875 | C=0.000 | N=0.250` (`gap=0.625`, **PASS**).
+  - Run 2: `R=0.875 | C=0.000 | N=0.375` (`gap=0.500`, **PASS**).
+- **Транспортное приложение (исключено из pass/fail):**
+  - `isa=1`, `state_crc64=0xd91efb5a0c29e475` (`~12.9–14.9 us`); `cold_ns=2591–4405` (`res=100.0%`), `warm_ns=204–357` (`res=100.0%`).
+- **Находки и исправления в самом стенде:**
+  1. **Race pre-`execve()` на `/proc/<r_pid>/fd`:** чтение до завершения `execve()` давало ложный `ISOLATION_LEAK` на `O_CLOEXEC` `kcore_fd`. Исправлено синхронизирующим RPC-барьером (`STRESS_CMD_SET_REGIME` на `gen=0`) → `iso=OK` стабильно `3/3`.
+  2. **Артефакт `cold_ns` (`res=100.0%`):** на `/tmp` поверх `overlay` `POSIX_FADV_DONTNEED` + `MADV_DONTNEED` не выгружают 12 КБ файл из page cache. Не считать этот замер «холодным» — для `res=0%` нужен файл на `ext4` (`/kaggle/working`) или `O_DIRECT`.
+  3. **Оценка сдвигов и откатов:** наивный булев тест большинства на `A/B/E` (`~6%` шанс ложного совпадения в `N` на `Binomial(8, 20/36)`) заменён на непрерывный контраст `P(OK|A,E) - P(OK|B,C)`; пустая проверка `rollbacks_on_err` / `rollbacks_on_to` заменена на явный трекер `non_survival_rb`.
+  4. **Косметика лога:** строка сдвига на `gen=9` (и комментарий над блоком фаз `B–D`) исправлена со старого `STRICT(<=10)` на реальный `STRICT(<=6)`.
+- **Честный дисклеймер:** данный прогон проверяет **контур, протокол изоляции, обработку `TIMEOUT`/stale/rollback и разделение `R/C/N`** на детерминированном переходе в `STATE[0..7]` и пороговом инварианте реактора по `popcount(out_bits[0..7])` (`LOOSE <= 24`, `STRICT <= 6`). Он **не заменяет** живой `RWX`-субстрат из `exp_*` и не делает никаких когнитивных претензий.
