@@ -624,3 +624,76 @@ Total emitted kernels in ONE contiguous `mmap(RWX)` (`1,562B` + self-mod tree + 
   - `WhiteNoise`: **`49.67–50.03%`** (`0` попаданий)
   - `Wiki_raw` (stateless 53B, **только free-running, без TF**): **`65.78–66.82%`**, на свободном выходе зацикливает 8-байтный паттерн (`"\x1b\x0bcc+!\x02k..."`) — без эволюционирующей изменяемой памяти связного текста нет.
 - **Вывод (`NEUTRAL`):** чистое 1-аренное SMC реально самомодифицируется в точные законы (`NOT1`/`Period7`/`LFSR15`/`Rule90 TT8=8/8`), но честно упирается в пропускную способность `1 bit/tick` (~`0.7–1.5M` правок за `8–12s`) и отсутствие мутабельной памяти внутри той же 53-байтной функции.
+---
+
+### EXP-1433 (`NEUTRAL` / microbenchmark) — Изолированный batched-prefetch бит-топологии (`dep_1lane` vs `pipe_nopf` vs `pf_t0/t1`)
+
+- **Файл:** `experiments/exp_1433_prefetch_core.cpp` (коммит `c79bfb6`, `221` строка).
+- **Цель:** изолированно измерить цену зависимого random-access обхода по битовой топологии и эффект программного prefetch (`t0`/`t1`, глубина `8/16/32`) на L3- и DRAM-масштабах (`OPS_WORDS=4,194,304`, `total_bits=268,435,456`). **Не обучающая модель** — чистый субстратный микробенчмарк.
+- **Проверенные замеры (`g++ -O3 -std=c++20 -march=native`):**
+  - `L3_8MiB` (`state=8 MiB, links=8 MiB, total=16 MiB`):
+    - `dep_1lane`: `244.787 cyc/w` (`0.58 Gbit/s`, `1.00x`, `466.738 ms`)
+    - `pipe_nopf_d32`: `72.536 cyc/w` (`1.94 Gbit/s`, `3.37x`, `138.307 ms`)
+    - `pf_t0_d8` (лучший): **`37.084 cyc/w`** (`3.80 Gbit/s`, **`6.60x`**, `70.711 ms`)
+    - `pf_t0_d16`: `39.808 cyc/w` (`3.54 Gbit/s`, `6.15x`, `75.904 ms`)
+  - `DRAM_128MiB` (`state=128 MiB, links=128 MiB, total=256 MiB`):
+    - `dep_1lane`: `298.514 cyc/w` (`0.47 Gbit/s`, `1.00x`, `569.178 ms`)
+    - `pipe_nopf_d32`: `144.507 cyc/w` (`0.97 Gbit/s`, `2.07x`, `275.534 ms`)
+    - `pf_t0_d16` (лучший): **`77.863 cyc/w`** (`1.81 Gbit/s`, **`3.83x`**, `148.464 ms`)
+    - `pf_t1_d16`: `78.020 cyc/w` (`1.80 Gbit/s`, `3.83x`, `148.778 ms`)
+- **Вывод (`NEUTRAL`):** батчированный prefetch даёт `6.60x` в L3 и `3.83x` в DRAM; `chk` совпадает между `pipe_nopf` и `pf_*` при одинаковой глубине. Это измерение скорости транспорта/памяти, не вердикт по обучению.
+
+---
+
+### EXP-1434 (`NEUTRAL` / container) — `kcore_v2.h`: секционный `.kcore` v2 (`TOPO`/`STATE` истина + `CODE` кэш)
+
+- **Файлы:** `include/kcore_v2.h`, `experiments/exp_1434_kcore_v2_roundtrip.cpp` (коммит `cc3372e`).
+- **Свойства контейнера:** 128-байтный `KCoreHeaderV2`, выровненные по странице (`4096 B`) секции `TOPO`, `STATE` (источник истины) и `CODE` (необязательный машинный кэш, привязанный к `isa_id` и `topo_crc64`). Целостность по `CRC64_LUT` (`16 MiB` за `52.55 ms`, `304.5 MiB/s`).
+- **Проверенные тесты:** **`ALL 11 TESTS PASSED`** (`host_isa=1, file=24576 B`):
+  - валидный round-trip и `mmap(off_t)`-выравнивание;
+  - отказ на чужом `isa_id=2` (`KCORE_ERR_CODE_ISA`) при живой истине `KCORE_OK`;
+  - отказ на невыровненном offset (`KCORE_ERR_STATE_BOUNDS`) и перекрытии (`KCORE_ERR_OVERLAP`);
+  - отказ на silent bit-flip в `TOPO`, `STATE`, `CODE`, заголовке;
+  - отказ на устаревшем `CODE` против обновлённого `topo_crc64` (`KCORE_ERR_CODE_STALE_TOPO`);
+  - `on_topo_changed()` инвалидирует `CODE`, повторная привязка восстанавливает `KCORE_OK`.
+- **Вывод (`NEUTRAL`):** инфраструктурный контейнер подтверждён; сам по себе обучающим экспериментом не является.
+
+---
+
+### EXP-1435 (`NEUTRAL` / container+ISA) — Минимальный нативный x86-64 эмиттер поверх секции `CODE` в `kcore_v2`
+
+- **Файл:** `experiments/exp_1435_kcore_v2_x86_emitter.cpp` (коммит `7e1304b`).
+- **Проверенные проверки:** **`ALL 9 CHECKS PASSED`** (`file_size=16384 B`, `code=1749 B`, `code_off=12288`):
+  - валидный x86-64 `CODE` (`acc=0xf26298e853446629`, `state_crc=0x5a7f190175284b4b`);
+  - отказ на `ARM64(2)` и `RISCV64(3)` (`err=15 KCORE_ERR_CODE_ISA`), истина остаётся `OK`;
+  - отказ на bit-flip в `CODE` (`err=17 KCORE_ERR_CODE_CRC`), истина остаётся `OK`;
+  - отказ на устаревшем `CODE` (`err=16 KCORE_ERR_CODE_STALE_TOPO`);
+  - `kcore_v2_on_topo_changed()` инвалидирует `CODE` (`err=14 KCORE_ERR_CODE_INVALID`);
+  - повторная компиляция + прямой `mmap(PROT_READ|PROT_EXEC, code_off=12288)` воспроизводят `acc=0xadedb93f4177871b`.
+- **Вывод (`NEUTRAL`):** подтверждена переносимость и ре-компиляция кэша `CODE` из истины `TOPO`/`STATE`; **никаких** претензий на когнитивный прогресс.
+
+---
+
+### EXP-1436 (`NEUTRAL` / microbenchmark) — Prefetch поверх `mmap(PROT_READ, MAP_PRIVATE)` секций `kcore_v2`
+
+- **Файл:** `experiments/exp_1436_kcore_v2_prefetch.cpp` (коммит `20538d6`, `873` строки).
+- **Конфигурация:** `words=1,048,576`, `ops=4,194,304`, `file=16,785,408 B` (`topo_off=4096`, `state_off=8392704`, `code_off=16781312`). `verify: truth=OK | code=OK | foreign_isa=ERR(15)`.
+- **Проверенные замеры (cold `c_res%=0.0`, warm `w_res%=100.0`):**
+  - `TOPO`: `baseline` `96.832 / 90.091 ns` (`213.0 / 198.2 cyc`) → `pf_t0_d8` `10.163 / 4.815 ns` → `pf_t0_d16` **`6.312 / 3.662 ns`** (`13.9 / 8.1 cyc`).
+  - `STATE`: `baseline` `9.113 / 4.141 ns` → `pf_t0_d8` **`6.189 / 3.762 ns`** → `pf_t0_d16` `7.575 / 4.124 ns`.
+  - `FULL`: `baseline` `111.337 / 110.260 ns` (`244.9 / 242.5 cyc`) → `pf_t0_d8` `23.022 / 17.618 ns` → `pf_t0_d16` **`20.838 / 15.656 ns`** (`45.8 / 34.4 cyc`).
+- **Инварианты:** **`ALL 9 CASES + 3 MULTISET INVARIANTS PASSED | cleanup=OK`** (`uniq=1048576/1048576`, `hits=4..4` для `TOPO`, `STATE`, `FULL`).
+- **Вывод (`NEUTRAL`):** измерение транспорта/памяти поверх `kcore_v2`; `cold_ns`/`warm_ns` не являются критерием анти-суфлёрного контракта (`docs/REACTOR_CONTRACT.md`).
+
+---
+
+### Канон и сухой контракт изоляции (`f338c66` → `f560096` → `7228f5e`)
+
+- **`f338c66` — `MANIFEST_V2.md` + архив:** единственный активный манифест (архивированы `KEP.md`, `docs/PHILOSOPHY.md`, `docs/PRINCIPLES.md`). *(Примечание: в `MANIFEST_V2.md` §3.2 убрано устаревшее упоминание `errno` и заменено на внешний квантованный `resource_bucket`.)*
+- **`f560096` — `docs/REACTOR_CONTRACT.md`:** минимальный контракт границы `out_bits -> reactor -> in_bits` (4-байтовый LE-префикс без `errno`, `memfd` + `F_SEAL_*`, раздельные процессы, откат только по survival boundary, протокол `R/C/N` с распределённо-согласованным `N`).
+- **`7228f5e` — `include/reactor_boundary.h` + `tests/test_reactor_contract_dry.cpp`:** сухой тест-харнесс (`-Wall -Wextra -Werror`, **`ALL 6 TESTS PASSED (fails=0)`**):
+  - настоящий `execve()` (`--reactor-child`, пустой `envp`) — `O_CLOEXEC` на `kcore_fd` обеспечивается ядром Linux;
+  - `memfd` seals (`out_breaches=0x0`, `in_breaches=0x0`);
+  - Test 2b (`REACTOR_CMD_TEST_OUT_WRITE_SIG`): запись в запечатанный `PROT_READ` `out_bits` валит реактор по `SIGSEGV`, staging `in_bits` остаётся `0x00`;
+  - 5 негативных кейсов валидатора отклонены без авто-обнуления; проверка свежести `gen_id`; `ERR` не вызывает откат; survival rollback по `CRC64`/`SIGSEGV` + внешняя дельта; сухая проводка `R/C/N` (32 шага, `fails=0`).
+  - **Явная оговорка:** `Test 6` проверяет только проводку и маргинальное распределение на заглушках; анти-суфлёрный вердикт по живому контуру ещё не запускался.

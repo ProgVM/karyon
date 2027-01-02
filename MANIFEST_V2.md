@@ -37,7 +37,7 @@ The reactor is **not** a teacher, controller, or loss function embedded in topol
 1. **Output port (substrate -> boundary):** fixed raw buffer / register window / mapped region without semantic interpretation inside the core.
 2. **Permitted reactor feedback (boundary -> input port):** narrow physical/environmental response signals only:
    - admissibility / pass-fail flag (whether the output satisfied the environment contract without fatal fault),
-   - latency / resource response (cycles, counters, `errno`/status code),
+   - latency / resource response (cycles, counters, external quantized `resource_bucket` — **never** `errno` codes or raw reactor timers),
    - collision or window-exhaustion event.
 3. **Forbidden in reactor -> substrate:** addresses/indices of "wrong" words, ready-made patches, mutation masks, weight/reward lookup tables, "bad iteration" IDs, or any gradient/hint directing *how* to edit topology.
 4. **Access isolation:** the reactor holds **no pointer** to internal topology and performs **no direct writes** into internal state; it writes only into the same external input port as the rest of the environment.
